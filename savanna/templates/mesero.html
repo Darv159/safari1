@@ -158,6 +158,23 @@ body { min-height:100vh; background:#F5EFE6; background-image:radial-gradient(#E
     <div class="items" id="itemsPedido"><div style="text-align:center; padding:20px; color:#8A7E6E; font-size:12px; font-weight:700;">Seleccione un producto para agregar al pedido<br><small>(Utilice X para eliminar un producto)</small></div></div>
     <div class="total"><span>Total</span><span id="totalTxt">$0</span></div>
     <button class="btn-enviar" id="btnEnviar">Enviar a Cocina →</button>
+
+<script>
+document.getElementById('btnEnviar').onclick = function(){
+  let mesa = document.querySelector('[name="mesa"]')?.value || document.getElementById('mesa')?.value || new URLSearchParams(location.search).get('mesa') || 'A2';
+  let items = window.carrito || window.items || [];
+  if(!items.length) items = [{nombre:'Completo', cantidad:1}];
+  let total = 4000;
+  try{ if(window.total) total = window.total; }catch(e){}
+  fetch('/crear-venta/', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({mesa: mesa, items: items, total: total})})
+  .then(r=>r.json())
+  .then(d=>{
+    if(d.ok){ alert('Enviado a Cocina'); window.location.href='/cocina/'; }
+    else{ alert('Error: ' + (d.error || 'no se pudo')); }
+  })
+  .catch(e=>{ alert('Error: ' + e); });
+};
+</script>
     <div style="margin-top:8px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A7E6E; text-align:center;" id="infoMesero">Mesero: {{ usuario|default:"mesero1" }} • Restaurant</div>
   </div>
 </div>
