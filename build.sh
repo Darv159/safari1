@@ -7,8 +7,10 @@ python manage.py migrate
 
 python manage.py shell << 'PY'
 from savanna.models import Usuario, PuntoVenta
-for nombre in ['Heladeria', 'Restaurant', 'Peluches', 'Tirolesa', 'Entretenimientos']:
+for nombre in ['Heladeria', 'Restaurant', 'Peluches', 'Tirolesa']:
     PuntoVenta.objects.get_or_create(nombre=nombre)
+
+PuntoVenta.objects.filter(nombre='Entretenimientos').delete()
 
 p = PuntoVenta.objects.get(nombre='Heladeria')
 p2 = PuntoVenta.objects.get(nombre='Restaurant')
