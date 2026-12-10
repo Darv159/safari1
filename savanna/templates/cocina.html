@@ -14,7 +14,9 @@ body { background:#1B3A2D; font-family:'Inter',sans-serif; padding:14px; min-hei
 .logo b { background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; }
 .user { display:flex; gap:8px; align-items:center; }
 .badge { background:#1B3A2D; color:white; padding:8px 14px; border-radius:999px; font-size:11px; font-weight:900; }
-.btn-logout { background:#FFFBF2; border:2.5px solid #1B3A2D; padding:8px 14px; border-radius:999px; font-size:11px; font-weight:900; color:#1B3A2D; text-decoration:none; }
+.btn-logout { height:36px; padding:0 14px; border-radius:999px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:11px; font-weight:900; text-transform:uppercase; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:2px 2px 0 #1B3A2D; cursor:pointer; }
+.btn-logout:hover { background:#FFE4E4; transform:translate(-1px,-1px); box-shadow:3px 3px 0 #1B3A2D; }
+.btn-logout:active { transform:translate(1px,1px); box-shadow:1px 1px 0 #1B3A2D; }
 .contador { max-width:1280px; margin:0 auto; display:flex; gap:10px; }
 .mini { flex:1; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:14px; padding:10px; text-align:center; cursor:pointer; }
 .mini.activo { border-color:#EAB308; box-shadow:5px 5px 0 #1B3A2D; transform:translateY(-2px); }
@@ -47,7 +49,7 @@ body { background:#1B3A2D; font-family:'Inter',sans-serif; padding:14px; min-hei
   <div class="logo"><b>SAVANNA</b> COCINA • RESTAURANT</div>
   <div class="user">
     <div class="badge">COCINA "{{ usuario|default:"cocina1" }}"</div>
-    <a href="/login/" class="btn-logout">Cerrar Sesión ✕</a>
+    <a href="/logout/" class="btn-logout">Cerrar Sesión ✕</a>
   </div>
 </div>
 <div class="contador">
