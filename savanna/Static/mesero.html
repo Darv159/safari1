@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Mesero Restaurant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body { min-height:100vh; background:#F5EFE6; background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px); background-size:24px 24px; font-family:'Inter',sans-serif; padding:12px; }
+.header { max-width:1320px; margin:0 auto 12px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:8px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.meseros { display:flex; gap:8px; align-items:center; } .meseros span{ font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#6B5A45; }
+.mesero { height:36px; padding:0 16px; border-radius:999px; border:2.5px solid #1B3A2D; background:#FFFBF2; font-size:12px; font-weight:900; text-transform:uppercase; color:#1B3A2D; cursor:pointer; transition:.1s; }
+.mesero.active { background:#1B3A2D; color:white; box-shadow:3px 3px 0px #EAB308; }
+.layout { max-width:1320px; margin:0 auto; display:grid; grid-template-columns:140px 1fr 340px; gap:12px; height:calc(100vh - 90px); }
+.cats { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:10px; display:flex; flex-direction:column; gap:8px; }
+.cat { height:64px; border-radius:14px; border:2.5px solid #1B3A2D; background:#FFFBF2; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:900; text-transform:uppercase; color:#1B3A2D; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:.1s; }
+.cat.active { background:#EAB308; box-shadow:3px 3px 0px #1B3A2D; }
+.catalog { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:14px; overflow-y:auto; }
+.catalog h2{ font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:900; text-transform:uppercase; color:#1B3A2D; margin-bottom:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.prod { background:white; border:2.5px solid #1B3A2D; border-radius:14px; overflow:hidden; cursor:pointer; transition:.15s; }
+.prod:hover { transform:translate(-2px,-2px) scale(1.02); box-shadow:4px 4px 0px #1B3A2D; }
+.prod img{ width:100%; height:110px; object-fit:cover; background:#F5EFE6; display:block; }
+.prod .info{ padding:8px 10px; } .prod .name{ font-size:12px; font-weight:800; color:#1B3A2D; line-height:1.2; } .prod .price{ margin-top:4px; font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:900; color:#C76B1A; }
+.pedido { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:14px; display:flex; flex-direction:column; }
+.pedido h3{ font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.mesa-select { margin-top:10px; display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+.mesa { height:36px; border-radius:10px; border:2px solid #1B3A2D; background:#FFFBF2; font-size:11px; font-weight:900; color:#1B3A2D; cursor:pointer; }
+.mesa.active { background:#1B3A2D; color:white; box-shadow:2px 2px 0px #EAB308; }
+.mesa.ocupada { background:#C76B1A; color:white; }
+.items { margin-top:12px; flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; min-height:120px; }
+.item { background:white; border:2px solid #1B3A2D; border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:#1B3A2D; }
+.item .del { width:22px; height:22px; border-radius:50%; border:2px solid #1B3A2D; background:#FFD1D1; color:#8B0000; font-weight:900; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-left:8px; }
+.total { margin-top:12px; border-top:3px solid #1B3A2D; padding-top:10px; display:flex; justify-content:space-between; font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; color:#1B3A2D; }
+.btn-enviar { margin-top:12px; width:100%; height:54px; border-radius:14px; border:3px solid #1B3A2D; background:#1B3A2D; color:white; font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:900; text-transform:uppercase; box-shadow:4px 4px 0px #EAB308; cursor:pointer; }
+
+/* MODAL PEDIDOS ACTIVOS */
+.modal { display:none; position:fixed; inset:0; background:rgba(27,58,45,.85); z-index:100; padding:20px; overflow-y:auto; }
+.modal.show { display:block; }
+.modal-box { max-width:900px; margin:0 auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0px #1B3A2D; padding:20px; }
+.modal-title { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.mesas-activas { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:16px; }
+.mesa-card { background:white; border:3px solid #1B3A2D; border-radius:14px; padding:12px; }
+.mesa-card h4{ font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; color:#1B3A2D; display:flex; justify-content:space-between; }
+.mesa-card .timer { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#C76B1A; }
+.mesa-card .lista { margin-top:8px; font-size:12px; font-weight:600; color:#3D4F3D; }
+.btn-pagado { margin-top:10px; width:100%; height:40px; border-radius:10px; border:2.5px solid #1B3A2D; background:#1AB37A; color:white; font-size:12px; font-weight:900; text-transform:uppercase; cursor:pointer; box-shadow:3px 3px 0px #1B3A2D; }
+.btn-cerrar { margin-top:16px; height:44px; padding:0 20px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-weight:900; text-transform:uppercase; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo"><b>SAVANNA</b> MESERO • RESTAURANT — {{ usuario|default:"mesero1" }}</div>
+  <div class="meseros">
+    <span>Mesero:</span>
+    <button class="mesero active" data-mesero="Nombre1">Nombre1</button>
+    <button class="mesero" data-mesero="Nombre2">Nombre2</button>
+    <button class="mesero" data-mesero="Nombre3">Nombre3</button>
+    <button class="mesero" id="btnVerMesas" style="background:#EAB308;">📋 Mesas Activas</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="cats">
+    <button class="cat active" data-cat="todos"><span>🍽️</span>Todos</button>
+    <button class="cat" data-cat="hamburguesas"><span>🍔</span>Burgers</button>
+    <button class="cat" data-cat="carnes"><span>🥩</span>Carnes</button>
+    <button class="cat" data-cat="ensaladas"><span>🥗</span>Ensaladas</button>
+    <button class="cat" data-cat="agregados"><span>🍟</span>Agregados</button>
+    <button class="cat" data-cat="postres"><span>🍦</span>Postres</button>
+    <button class="cat" data-cat="bebidas"><span>🥤</span>Bebidas</button>
+  </div>
+
+  <div class="catalog">
+    <h2 id="catTitle">🍽️ Menú Restaurant Parque Safari</h2>
+    <div class="grid" id="gridProductos">
+      <div class="prod" data-cat="hamburguesas" data-name="Safari Burguer" data-price="8900">
+        <img src="{% static 'savanna/img/productos/safariburguer.jpg' %}" onerror="this.src='https://via.placeholder.com/150x110/F5EFE6/1B3A2D?text=SafariBurguer'" alt="">
+        <div class="info"><div class="name">Safari Burguer</div><div class="price">$8.900</div></div>
+      </div>
+      <div class="prod" data-cat="carnes" data-name="Filete Salteado" data-price="12500"><img src="{% static 'savanna/img/productos/fileteSalteado.jpg' %}" onerror="this.src='https://via.placeholder.com/150x110/F5EFE6/1B3A2D?text=Filete'" alt=""><div class="info"><div class="name">Filete Salteado</div><div class="price">$12.500</div></div></div>
+      <div class="prod" data-cat="carnes" data-name="Costilla BBQ" data-price="11900"><img src="{% static 'savanna/img/productos/costilla.jpg' %}" onerror="this.src='https://via.placeholder.com/150x110/F5EFE6/1B3A2D?text=Costilla'" alt=""><div class="info"><div class="name">Costilla BBQ</div><div class="price">$11.900</div></div></div>
+      <div class="prod" data-cat="carnes" data-name="Plateada Vacuno" data-price="11500"><img src="{% static 'savanna/img/productos/plateadavacuno.jpg' %}" alt=""><div class="info"><div class="name">Plateada Vacuno</div><div class="price">$11.500</div></div></div>
+      <div class="prod" data-cat="carnes" data-name="Pechuga Plancha" data-price="9900"><img src="{% static 'savanna/img/productos/pechugaplancha.jpg' %}" alt=""><div class="info"><div class="name">Pechuga Plancha</div><div class="price">$9.900</div></div></div>
+      <div class="prod" data-cat="ensaladas" data-name="Ensalada César" data-price="6500"><img src="{% static 'savanna/img/productos/ensaladacesar.jpg' %}" alt=""><div class="info"><div class="name">Ensalada César</div><div class="price">$6.500</div></div></div>
+      <div class="prod" data-cat="ensaladas" data-name="Ensalada Fresca" data-price="5900"><img src="{% static 'savanna/img/productos/ensaladafresca.jpg' %}" alt=""><div class="info"><div class="name">Ensalada Fresca</div><div class="price">$5.900</div></div></div>
+      <div class="prod" data-cat="agregados" data-name="Agregado Papas" data-price="2900"><img src="{% static 'savanna/img/productos/agregadopapas.jpg' %}" alt=""><div class="info"><div class="name">Agregado Papas</div><div class="price">$2.900</div></div></div>
+      <div class="prod" data-cat="agregados" data-name="Menú Niños" data-price="6500"><img src="{% static 'savanna/img/productos/menuninos.jpg' %}" alt=""><div class="info"><div class="name">Menú Niños</div><div class="price">$6.500</div></div></div>
+      <div class="prod" data-cat="postres" data-name="Celestino" data-price="4500"><img src="{% static 'savanna/img/productos/celestino.jpg' %}" alt=""><div class="info"><div class="name">Celestino</div><div class="price">$4.500</div></div></div>
+      <div class="prod" data-cat="postres" data-name="Copa Helado" data-price="3900"><img src="{% static 'savanna/img/productos/copahelado.jpg' %}" alt=""><div class="info"><div class="name">Copa Helado</div><div class="price">$3.900</div></div></div>
+      <div class="prod" data-cat="bebidas" data-name="Jugos Naturales" data-price="2500"><img src="{% static 'savanna/img/productos/jugos.jpg' %}" alt=""><div class="info"><div class="name">Jugos Naturales</div><div class="price">$2.500</div></div></div>
+    </div>
+  </div>
+
+  <div class="pedido">
+    <h3>Pedido • Mesa <span id="mesaActiva">A2</span></h3>
+    <div class="mesa-select">
+      <button class="mesa" data-mesa="A1">A1</button><button class="mesa active" data-mesa="A2">A2</button><button class="mesa" data-mesa="A3">A3</button><button class="mesa" data-mesa="A4">A4</button><button class="mesa" data-mesa="A5">A5</button>
+      <button class="mesa" data-mesa="B1">B1</button><button class="mesa" data-mesa="B2">B2</button><button class="mesa" data-mesa="B3">B3</button><button class="mesa" data-mesa="B4">B4</button><button class="mesa" data-mesa="B5">B5</button>
+    </div>
+    <div class="items" id="itemsPedido"><div style="text-align:center; padding:20px; color:#8A7E6E; font-size:12px; font-weight:700;">Toca fotos pa' agregar<br><small>(toca X pa' eliminar)</small></div></div>
+    <div class="total"><span>Total</span><span id="totalTxt">$0</span></div>
+    <button class="btn-enviar" id="btnEnviar">Enviar a Cocina →</button>
+    <div style="margin-top:8px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A7E6E; text-align:center;" id="infoMesero">Mesero: Nombre1 • Restaurant</div>
+  </div>
+</div>
+
+<!-- MODAL MESAS ACTIVAS CON CONTADOR -->
+<div class="modal" id="modalMesas">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="modal-title">Mesas <em style="color:#C76B1A;">Activas</em> • Contador</div>
+      <button class="btn-cerrar" onclick="document.getElementById('modalMesas').classList.remove('show')">Cerrar ✕</button>
+    </div>
+    <div class="mesas-activas" id="mesasActivasGrid">
+      <div style="grid-column:1/-1; text-align:center; padding:30px; color:#8A7E6E; font-weight:700;">No hay pedidos activos. Envía uno a cocina pa' que aparezca aquí con contador.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let meseroActual='Nombre1', mesaActual='A2', carrito=[], total=0;
+let pedidosActivos = []; // {id, mesa, mesero, items, total, startTime, intervalId}
+
+document.querySelectorAll('.mesero').forEach(b=>{
+  if(b.id==='btnVerMesas') return;
+  b.addEventListener('click',()=>{document.querySelectorAll('.mesero:not(#btnVerMesas)').forEach(x=>x.classList.remove('active'));b.classList.add('active');meseroActual=b.dataset.mesero;document.getElementById('infoMesero').textContent=`Mesero: ${meseroActual} • Restaurant • Mesa ${mesaActual}`;});
+});
+document.querySelectorAll('.mesa').forEach(b=>{
+  b.addEventListener('click',()=>{document.querySelectorAll('.mesa').forEach(x=>x.classList.remove('active'));b.classList.add('active');mesaActual=b.dataset.mesa;document.getElementById('mesaActiva').textContent=mesaActual;document.getElementById('infoMesero').textContent=`Mesero: ${meseroActual} • Restaurant • Mesa ${mesaActual}`;});
+});
+document.querySelectorAll('.cat').forEach(b=>{
+  b.addEventListener('click',()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');let cat=b.dataset.cat;document.getElementById('catTitle').textContent=b.textContent+' • Catálogo';document.querySelectorAll('.prod').forEach(p=>{p.style.display=(cat==='todos'||p.dataset.cat===cat)?'block':'none';});});
+});
+document.querySelectorAll('.prod').forEach(p=>{
+  p.addEventListener('click',()=>{let nombre=p.dataset.name;let precio=parseInt(p.dataset.price);carrito.push({nombre,precio});total+=precio;renderCarrito();});
+});
+function renderCarrito(){
+  let cont=document.getElementById('itemsPedido');
+  if(carrito.length===0){cont.innerHTML='<div style="text-align:center; padding:20px; color:#8A7E6E; font-size:12px; font-weight:700;">Toca fotos pa\' agregar<br><small>(toca X pa\' eliminar)</small></div>';}
+  else{
+    cont.innerHTML=carrito.map((it,i)=>`<div class="item"><span style="flex:1;">${i+1}x ${it.nombre} — $${it.precio.toLocaleString('es-CL')}</span><button class="del" onclick="eliminarItem(${i})">✕</button></div>`).join('');
+  }
+  document.getElementById('totalTxt').textContent='$'+total.toLocaleString('es-CL');
+}
+function eliminarItem(idx){
+  total -= carrito[idx].precio;
+  carrito.splice(idx,1);
+  renderCarrito();
+}
+document.getElementById('btnEnviar').addEventListener('click',()=>{
+  if(carrito.length===0){alert('Agrega productos po wn');return;}
+  let id = Date.now();
+  let pedido = {id, mesa:mesaActual, mesero:meseroActual, items:[...carrito], total, startTime:Date.now()};
+  pedidosActivos.push(pedido);
+  // Marcar mesa ocupada
+  document.querySelectorAll('.mesa').forEach(m=>{ if(m.dataset.mesa===mesaActual) m.classList.add('ocupada'); });
+  renderMesasActivas();
+  document.getElementById('modalMesas').classList.add('show');
+  // Limpiar carrito
+  carrito=[]; total=0; renderCarrito();
+});
+
+function renderMesasActivas(){
+  let grid = document.getElementById('mesasActivasGrid');
+  if(pedidosActivos.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1; text-align:center; padding:30px; color:#8A7E6E; font-weight:700;">No hay pedidos activos.</div>';
+    return;
+  }
+  grid.innerHTML = pedidosActivos.map(p=>`
+    <div class="mesa-card" id="card-${p.id}">
+      <h4>Mesa ${p.mesa} <span style="font-size:11px; color:#6B5A45;">${p.mesero}</span></h4>
+      <div class="timer" id="timer-${p.id}">00:00</div>
+      <div class="lista">${p.items.map(it=>`• ${it.nombre}`).join('<br>')}<br><b>Total $${p.total.toLocaleString('es-CL')}</b></div>
+      <button class="btn-pagado" onclick="pagarPedido(${p.id})">✓ Pedido Pagado</button>
+    </div>
+  `).join('');
+  // Iniciar contadores
+  pedidosActivos.forEach(p=>{
+    if(p.intervalId) clearInterval(p.intervalId);
+    p.intervalId = setInterval(()=>{ actualizarTimer(p.id); }, 1000);
+    actualizarTimer(p.id);
+  });
+}
+function actualizarTimer(id){
+  let p = pedidosActivos.find(x=>x.id===id);
+  if(!p) return;
+  let diff = Math.floor((Date.now() - p.startTime)/1000);
+  let m = Math.floor(diff/60).toString().padStart(2,'0');
+  let s = (diff%60).toString().padStart(2,'0');
+  let el = document.getElementById(`timer-${id}`);
+  if(el) el.textContent = `${m}:${s}`;
+}
+function pagarPedido(id){
+  let idx = pedidosActivos.findIndex(x=>x.id===id);
+  if(idx>=0){
+    clearInterval(pedidosActivos[idx].intervalId);
+    let mesa = pedidosActivos[idx].mesa;
+    pedidosActivos.splice(idx,1);
+    // desocupar mesa si no quedan pedidos en esa mesa
+    if(!pedidosActivos.some(p=>p.mesa===mesa)){
+      document.querySelectorAll('.mesa').forEach(m=>{ if(m.dataset.mesa===mesa) m.classList.remove('ocupada'); });
+    }
+    renderMesasActivas();
+    alert(`Mesa ${mesa} pagada ✓`);
+  }
+}
+document.getElementById('btnVerMesas').addEventListener('click',()=>{
+  renderMesasActivas();
+  document.getElementById('modalMesas').classList.add('show');
+});
+</script>
+</body>
+</html>

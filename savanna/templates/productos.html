@@ -1,0 +1,301 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Productos - Savanna Admin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+  body{background:#F5EFE6;background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px);background-size:24px 24px;padding:16px}
+  header{max-width:1150px;margin:0 auto 16px auto;background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:6px 6px 0 #1B3A2D;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  header h1{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  header a{color:#1B3A2D;font-weight:900;text-decoration:none;font-size:13px}
+  .wrap{max-width:1150px;margin:0 auto}
+  .toolbar{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar input{height:44px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 12px;font-weight:700;font-size:13px;background:white;flex:1;min-width:160px}
+  .btn{height:44px;padding:0 18px;border-radius:12px;border:3px solid #1B3A2D;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #1B3A2D;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn.crear{background:#EAB308;color:#1B3A2D}
+  .btn.editar{background:#FFFBF2;color:#1B3A2D;height:36px;padding:0 12px;font-size:12px;box-shadow:2px 2px 0 #1B3A2D}
+  .btn.borrar{background:#C0392B;color:white;height:36px;padding:0 12px;font-size:12px;box-shadow:2px 2px 0 #1B3A2D}
+  .card{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:6px 6px 0 #1B3A2D;overflow:hidden;margin-top:14px}
+  table{width:100%;border-collapse:collapse}
+  th{background:#1B3A2D;color:white;font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:12px;text-align:left}
+  td{padding:12px;border-bottom:1px solid #eee;font-size:13px;font-weight:600;color:#1B3A2D;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .badge{font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:2px solid #1B3A2D}
+  .badge.activo{background:#1AB37A;color:white;border-color:#1AB37A}
+  .badge.inactivo{background:#E5DDD0;color:#6B5A45}
+  .badge.cat{background:#FFF3C4;color:#1B3A2D;border-color:#EAB308}
+  .precio{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900}
+  .acciones{display:flex;gap:6px;flex-wrap:wrap}
+  .foto-mini{width:50px;height:50px;object-fit:cover;border-radius:10px;border:2px solid #1B3A2D;flex-shrink:0}
+  .foto-emoji{width:50px;height:50px;border-radius:10px;background:#FFF3C4;border:2px solid #1B3A2D;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .modal-box{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:8px 8px 0 #1B3A2D;width:100%;max-width:480px;padding:20px;max-height:90vh;overflow-y:auto}
+  .modal-box h2{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;text-transform:uppercase;color:#1B3A2D;margin-bottom:12px}
+  .field{margin-bottom:10px}
+  .field label{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#6B5A45;display:block;margin-bottom:4px}
+  .field input,.field select{width:100%;height:44px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 12px;font-weight:700;font-size:13px;background:white}
+  .field input[type="file"]{padding:8px 12px;height:auto}
+  .field input.error{border-color:#C0392B;box-shadow:0 0 0 2px #FFD1D1}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal-actions{display:flex;gap:10px;margin-top:14px}
+  .modal-actions .btn{flex:1}
+  .btn.cancelar{background:#FFFBF2;color:#1B3A2D}
+  .btn.guardar{background:#1B3A2D;color:white}
+  .error-msg{display:none;color:#C0392B;font-size:11px;font-weight:800;margin-top:4px}
+  .hint{font-size:11px;color:#8A7E6E;font-weight:700;margin-top:4px}
+  .msgs{max-width:1150px;margin:0 auto 10px auto}
+  .msg{padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px;border:2.5px solid #1B3A2D;margin-bottom:6px}
+  .msg.error{background:#FFD1D1;color:#7A1A1A}
+  .msg.success{background:#D6FFE9;color:#1B3A2D}
+  .msg.precio{background:#FFE0B2;color:#7A2E00;border-color:#EF6C00;font-size:14px}
+  .aviso-precio{background:#FFE0B2;border:3px solid #EF6C00;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:14px;margin-bottom:14px}
+  .aviso-precio b{color:#1B3A2D}
+  .aviso-precio a{color:#1B3A2D;font-weight:900}
+  #campoMotivo input{border-color:#EF6C00}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div style="font-size:11px;font-weight:900;letter-spacing:.18em;">SAVANNA • GESTIÓN</div>
+    <h1>🍔 Productos / Menús</h1>
+    <div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#8A7E6E;">ADMIN • CREAR / VER / EDITAR / BORRAR • SafariBD</div>
+  </div>
+  <div><a href="/admin-dashboard/">← Volver Admin</a> | <a href="/logs/?buscar=CAMBIO_PRECIO">🔔 Logs Precios</a> | <a href="/login/">Cerrar Sesión</a></div>
+</header>
+
+<div class="wrap">
+  {% if messages %}
+  <div class="msgs">
+    {% for m in messages %}<div class="msg {{ m.tags }} {% if 'Precio cambiado' in m.message %}precio{% endif %}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if ultimos_cambios %}
+  <div class="aviso-precio">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;text-transform:uppercase">🔔 Últimos cambios de precio</div>
+    {% for c in ultimos_cambios %}
+    <div style="margin-top:6px;font-size:12px;font-weight:700">• {{ c.fecha|date:"d/m/Y H:i" }} - {{ c.usuario }} - {{ c.detalle }} | punto: {{ c.punto_venta }}</div>
+    {% endfor %}
+    <div style="margin-top:8px;font-size:12px"><a href="/logs/?buscar=CAMBIO_PRECIO">Ver todos en Logs →</a></div>
+  </div>
+  {% endif %}
+
+  <div class="toolbar">
+    <input type="text" id="buscar" placeholder="🔍 Buscar producto... Ej: Hamburguesa, Helado, Restaurant, Activo, Comida">
+    <button class="btn crear" onclick="abrirCrear()">+ Nuevo Producto</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Producto</th><th>Categoría</th><th>Punto</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="tablaProductos">
+        {% for p in productos %}
+        <tr>
+          <td>
+            <div style="display:flex;gap:10px;align-items:center;">
+              {% if p.foto %}
+                <img class="foto-mini" src="{% static p.foto %}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" alt="{{ p.nombre }}">
+                <div class="foto-emoji" style="display:none;">🍔</div>
+              {% else %}
+                <div class="foto-emoji">🍔</div>
+              {% endif %}
+              <div><b>{{ p.nombre }}</b><br><span style="font-size:11px;color:#888;">#{{ p.id }}</span></div>
+            </div>
+          </td>
+          <td><span class="badge cat">{{ p.categoria|default:"General" }}</span></td>
+          <td>{% if p.punto_venta %}{{ p.punto_venta.nombre }}{% else %}Sin punto / Todos{% endif %}</td>
+          <td class="precio">${{ p.precio }}</td>
+          <td>{% if p.activo %}<span class="badge activo">Activo</span>{% else %}<span class="badge inactivo">Inactivo</span>{% endif %}</td>
+          <td><div class="acciones">
+            <button class="btn editar" onclick="abrirEditar({{ p.id }}, '{{ p.nombre|escapejs }}', {{ p.precio }}, '{{ p.categoria|escapejs }}', '{{ p.punto_venta_id|default:'' }}', {{ p.activo|yesno:'true,false' }}, '{% if p.foto %}{% static p.foto %}{% endif %}')">✎ Editar</button>
+            <button class="btn borrar" onclick="borrarProducto({{ p.id }}, '{{ p.nombre|escapejs }}')">🗑 Borrar</button>
+          </div></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:30px;color:#888;font-weight:700;">No hay productos todavía. Apreta + Nuevo Producto.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="text-align:center;margin-top:14px;font-size:10px;font-weight:700;letter-spacing:.14em;color:#9A8B79;">SAVANNA POS • GESTIÓN DE PRODUCTOS • LOS CAMBIOS SE VEN AL TIRO EN MESERO / CAJERO</p>
+</div>
+
+<div class="modal" id="modalProducto">
+  <div class="modal-box">
+    <h2 id="modalTitulo">+ Nuevo Producto</h2>
+    <form id="formProducto" method="POST" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="producto_id" id="producto_id">
+      <div class="field">
+        <label>Nombre del producto</label>
+        <input type="text" name="nombre" id="f_nombre" placeholder="Ej: Hamburguesa Savanna" maxlength="50" required>
+        <div class="hint">Mínimo 3 letras, máximo 50.</div>
+        <div id="err_nombre" class="error-msg"></div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Precio $</label>
+          <input type="number" name="precio" id="f_precio" placeholder="Ej: 8500" min="1" max="1000000" required>
+          <div id="err_precio" class="error-msg"></div>
+        </div>
+        <div class="field"><label>Categoría</label>
+          <select name="categoria" id="f_categoria">
+            <option value="Comida">Comida</option>
+            <option value="Bebida">Bebida</option>
+            <option value="Helados">Helados</option>
+            <option value="Peluches">Peluches</option>
+            <option value="Tirolesa">Tirolesa</option>
+            <option value="Postre">Postre</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="campoMotivo" style="display:none">
+        <label>Motivo cambio precio ⚠️</label>
+        <input type="text" name="motivo" id="f_motivo" placeholder="Ej: Subió proveedor, ajuste temporada">
+        <div class="hint">Obligatorio si cambias el precio. Queda guardado en Logs como CAMBIO_PRECIO.</div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Punto de Venta</label>
+          <select name="punto_venta" id="f_punto">
+            <option value="">Sin punto / Todos</option>
+            {% for p in puntos %}<option value="{{ p.id }}">{{ p.nombre }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field"><label>Estado</label>
+          <select name="activo" id="f_activo"><option value="1">Activo - Se vende</option><option value="0">Inactivo - No se vende</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Foto del producto 📷</label>
+        <input type="file" name="foto" id="f_foto" accept="image/*">
+        <div class="hint">Opcional. Si no subes foto, queda el 🍔. En editar, vacío = queda la foto vieja.</div>
+        <img id="previewFoto" style="display:none;width:100%;height:140px;object-fit:cover;border-radius:12px;border:2px solid #1B3A2D;margin-top:8px;">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn cancelar" onclick="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn guardar">💾 Guardar Producto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let precioOriginal = null;
+document.getElementById('buscar').addEventListener('input', filtrar);
+function filtrar(){
+  let q = document.getElementById('buscar').value.toLowerCase().trim();
+  document.querySelectorAll('#tablaProductos tr').forEach(tr=>{
+    let texto = tr.innerText.toLowerCase();
+    tr.style.display = (!q || texto.includes(q)) ? '' : 'none';
+  });
+}
+function limpiarErrores(){
+  document.getElementById('err_nombre').style.display='none';
+  document.getElementById('err_precio').style.display='none';
+  document.getElementById('f_nombre').classList.remove('error');
+  document.getElementById('f_precio').classList.remove('error');
+}
+function abrirCrear(){
+  limpiarErrores();
+  precioOriginal = null;
+  document.getElementById('modalTitulo').textContent = '+ Nuevo Producto';
+  document.getElementById('formProducto').action = '/productos/crear/';
+  document.getElementById('producto_id').value = '';
+  document.getElementById('f_nombre').value = '';
+  document.getElementById('f_precio').value = '';
+  document.getElementById('f_categoria').value = 'Comida';
+  document.getElementById('f_punto').value = '';
+  document.getElementById('f_activo').value = '1';
+  document.getElementById('f_foto').value = '';
+  document.getElementById('f_motivo').value = '';
+  document.getElementById('campoMotivo').style.display = 'none';
+  document.getElementById('previewFoto').style.display = 'none';
+  document.getElementById('previewFoto').src = '';
+  document.getElementById('modalProducto').classList.add('open');
+}
+function abrirEditar(id, nombre, precio, categoria, punto_id, activo, foto_url){
+  limpiarErrores();
+  precioOriginal = parseInt(precio);
+  document.getElementById('modalTitulo').textContent = '✎ Editar ' + nombre;
+  document.getElementById('formProducto').action = '/productos/editar/' + id + '/';
+  document.getElementById('producto_id').value = id;
+  document.getElementById('f_nombre').value = nombre;
+  document.getElementById('f_precio').value = precio;
+  document.getElementById('f_categoria').value = categoria || 'General';
+  document.getElementById('f_punto').value = punto_id || '';
+  document.getElementById('f_activo').value = activo ? '1' : '0';
+  document.getElementById('f_foto').value = '';
+  document.getElementById('f_motivo').value = '';
+  document.getElementById('campoMotivo').style.display = 'none';
+  let prev = document.getElementById('previewFoto');
+  if(foto_url){ prev.src = foto_url; prev.style.display = 'block'; }
+  else { prev.src = ''; prev.style.display = 'none'; }
+  document.getElementById('modalProducto').classList.add('open');
+}
+function cerrarModal(){ document.getElementById('modalProducto').classList.remove('open'); }
+document.getElementById('modalProducto').addEventListener('click', e=>{ if(e.target.id==='modalProducto') cerrarModal(); });
+document.getElementById('f_foto').addEventListener('change', function(e){
+  let file = e.target.files[0];
+  if(!file) return;
+  let url = URL.createObjectURL(file);
+  let img = document.getElementById('previewFoto');
+  img.src = url; img.style.display = 'block';
+});
+document.getElementById('f_precio').addEventListener('input', function(){
+  if(precioOriginal !== null && this.value && parseInt(this.value) !== precioOriginal){
+    document.getElementById('campoMotivo').style.display = 'block';
+  } else {
+    document.getElementById('campoMotivo').style.display = 'none';
+  }
+});
+document.getElementById('formProducto').addEventListener('submit', function(e){
+  limpiarErrores();
+  let nombre = document.getElementById('f_nombre').value.trim();
+  let precio = document.getElementById('f_precio').value;
+  let ok = true;
+  if(nombre.length < 3){
+    document.getElementById('err_nombre').textContent = '❌ El nombre debe tener mínimo 3 caracteres.';
+    document.getElementById('err_nombre').style.display = 'block';
+    document.getElementById('f_nombre').classList.add('error'); ok = false;
+  }
+  if(!precio || parseInt(precio) <= 0){
+    document.getElementById('err_precio').textContent = '❌ El precio debe ser mayor a 0.';
+    document.getElementById('err_precio').style.display = 'block';
+    document.getElementById('f_precio').classList.add('error'); ok = false;
+  }
+  if(!ok){ e.preventDefault(); return false; }
+  if(document.getElementById('producto_id').value){
+    if(precioOriginal !== null && parseInt(precio) !== precioOriginal){
+      let motivo = document.getElementById('f_motivo').value.trim();
+      if(!motivo){
+        e.preventDefault();
+        alert('⚠️ Estás cambiando el precio de "' + nombre + '" de $' + precioOriginal + ' a $' + precio + '.\nEscribe el MOTIVO para que quede registrado.');
+        document.getElementById('f_motivo').focus();
+        return false;
+      }
+      let conf = confirm('⚠️ CAMBIO DE PRECIO\n\n"' + nombre + '"\n$' + precioOriginal + ' -> $' + precio + '\nMotivo: ' + motivo + '\n\nEsto quedará en Logs como CAMBIO_PRECIO.\n¿Confirmas?');
+      if(!conf){ e.preventDefault(); return false; }
+    } else {
+      let conf = confirm('¿Estás seguro de guardar los cambios de "' + nombre + '"?\n\nSe va a actualizar al tiro en Mesero y Cajero.');
+      if(!conf){ e.preventDefault(); return false; }
+    }
+  }
+});
+function borrarProducto(id, nombre){
+  let ok = confirm('¿Estás seguro de eliminar "' + nombre + '"?\n\n⚠ Esta acción no se puede deshacer.\nYa no va a aparecer en el menú.\n\n¿Seguro que quieres eliminarlo?');
+  if(!ok) return;
+  let f = document.createElement('form');
+  f.method = 'POST'; f.action = '/productos/borrar/' + id + '/';
+  let c = document.createElement('input'); c.type='hidden'; c.name='csrfmiddlewaretoken'; c.value=document.querySelector('[name=csrfmiddlewaretoken]').value;
+  f.appendChild(c); document.body.appendChild(f); f.submit();
+}
+</script>
+</body>
+</html>

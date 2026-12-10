@@ -1,0 +1,719 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Heladería - Kiosko Parque Safari</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+  body{background:#F5EFE6;background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px);background-size:24px 24px;padding:14px;font-size:16px}
+  header{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:0 auto;flex-wrap:wrap;gap:10px}
+  header h1{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  header a{color:#1B3A2D;font-weight:900;text-decoration:none;font-size:15px}
+  .btn-volver{height:42px;padding:0 14px;border-radius:10px;border:2.5px solid #1B3A2D;background:#FFFBF2;color:#1B3A2D;font-size:13px;font-weight:900;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+  .btn-cierre{background:#C76B1A;color:white}
+  .banner{max-width:1280px;margin:14px auto;background:#1B3A2D;color:white;border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .banner b{font-family:'Barlow Condensed',sans-serif;font-size:23px;letter-spacing:.05em}
+  .banner span{font-size:14px;opacity:.9}
+  .layout{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:14px}
+  .seccion{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:#1B3A2D;text-transform:uppercase;margin:18px 0 10px 0;padding-bottom:6px;border-bottom:3px solid #1B3A2D}
+  .seccion.amarilla{color:#1B3A2D;background:#EAB308;padding:10px 14px;border-radius:12px;border:3px solid #1B3A2D}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-content:start}
+  .prod{background:white;border:2.5px solid #1B3A2D;border-radius:14px;overflow:hidden;cursor:pointer;transition:.12s}
+  .prod:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1B3A2D}
+  .prod-foto{width:100%;height:125px;object-fit:cover;background:#FFFBF2;display:block}
+  .emoji{width:100%;height:125px;display:none;align-items:center;justify-content:center;font-size:76px;background:#FFFBF2}
+  .prod.entretencion .emoji{background:#FFFEF0}
+  .prod .info{padding:10px 12px}
+  .prod .cat{font-size:11px;font-weight:900;color:#888;text-transform:uppercase}
+  .prod .name{font-size:15px;font-weight:800;color:#1B3A2D;line-height:1.3;min-height:38px}
+  .prod .price{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#C76B1A;margin-top:4px}
+  .prod.entretencion{border-color:#EAB308;background:#FFFEF0}
+  .pedido{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:16px;display:flex;flex-direction:column;position:sticky;top:14px}
+  .pedido h3{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  .item{display:flex;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid #eee;font-size:15px;font-weight:700;color:#1B3A2D}
+  .item .del{color:#C00;cursor:pointer;font-weight:900;margin-left:6px}
+  .item .qty{font-size:13px;color:#888}
+  .qty-btn{width:28px;height:28px;border:2px solid #1B3A2D;border-radius:6px;background:#FFFBF2;font-weight:900;cursor:pointer;font-size:16px;line-height:1}
+  .total{display:flex;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;margin-top:12px;border-top:3px solid #1B3A2D;padding-top:10px}
+  .btn{width:100%;height:58px;border-radius:14px;border:3px solid #1B3A2D;background:#1B3A2D;color:white;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;cursor:pointer;margin-top:12px;box-shadow:4px 4px 0 #EAB308;text-transform:uppercase}
+  .nota{background:#FFF3CD;border:2px dashed #EAB308;border-radius:10px;padding:12px;font-size:13px;font-weight:700;margin-top:10px;line-height:1.6}
+  .buscador{display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;z-index:5;background:#F5EFE6;padding:8px 0}
+  .buscador input{flex:1;height:50px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 14px;font-weight:700;font-size:16px;background:white;outline:none}
+  .buscador input:focus{box-shadow:3px 3px 0 #EAB308}
+  .buscador button{height:50px;padding:0 14px;border-radius:12px;border:2.5px solid #1B3A2D;background:#FFFBF2;font-weight:900;cursor:pointer;font-size:14px}
+  .buscador-venta{display:flex;gap:8px;margin:10px 0}
+  .buscador-venta input{flex:1;height:46px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 12px;font-weight:700;font-size:15px;background:white;outline:none}
+  .buscador-venta button{height:46px;padding:0 12px;border-radius:12px;border:2.5px solid #1B3A2D;background:#FFFBF2;font-weight:900;cursor:pointer;font-size:13px}
+  .sin-resultado{display:none;grid-column:1/-1;background:#FFFBF2;border:2.5px dashed #1B3A2D;border-radius:12px;padding:20px;text-align:center;font-weight:800;color:#888;font-size:15px}
+  .sin-venta{display:none;text-align:center;color:#888;padding:16px;font-weight:800;font-size:14px;border:2px dashed #E8DCC8;border-radius:10px}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .ticket{background:white;width:100%;max-width:360px;border:2px dashed #1B3A2D;border-radius:12px;padding:18px;font-family:'Courier New',monospace;color:#111}
+  .ticket h2{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:28px}
+  .ticket .centro{text-align:center;font-size:13px}
+  .ticket .linea{border-top:1px dashed #111;margin:10px 0}
+  .ticket .fila{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+  .ticket .total-fila{display:flex;justify-content:space-between;font-weight:900;font-size:18px;border-top:1px dashed #111;padding-top:8px;margin-top:8px}
+  .ticket .estado{text-align:center;font-weight:900;padding:8px;border-radius:8px;margin:10px 0;font-family:'Inter',sans-serif;font-size:14px}
+  .estado-pendiente{background:#FFF3C4;color:#7A5A00}
+  .estado-pagado{background:#D6FFE9;color:#0A6B3A}
+  .btn-ticket{width:100%;height:52px;border-radius:12px;border:3px solid #1B3A2D;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;cursor:pointer;margin-top:8px}
+  .btn-imprimir{background:#EAB308;color:#1B3A2D}
+  .btn-pagado{background:#1AB37A;color:white}
+  .btn-cerrar{background:#FFFBF2;color:#1B3A2D}
+  .modal-jornada{display:none;position:fixed;inset:0;background:rgba(27,58,45,.72);z-index:200;align-items:center;justify-content:center;padding:16px}
+  .modal-jornada.open{display:flex}
+  .card-jornada{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:8px 8px 0 #EAB308;width:100%;max-width:460px;padding:26px;text-align:center;position:relative}
+  .card-jornada-grande{max-width:760px;padding:38px 42px;box-shadow:10px 10px 0 #EAB308}
+  .card-jornada-grande h2{font-size:44px !important}
+  .card-jornada-grande .info-jornada{font-size:20px !important;line-height:1.8 !important;padding:18px !important}
+  .card-jornada-grande .info-jornada b{font-size:22px}
+  .card-jornada-grande p{font-size:19px !important}
+  .card-jornada .icon{font-size:54px;margin-bottom:6px}
+  .card-jornada h2{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;color:#1B3A2D;text-transform:uppercase;line-height:1.1}
+  .card-jornada p{font-size:15px;font-weight:600;color:#444;line-height:1.6;margin:12px 0}
+  .card-jornada .label-monto{text-align:left;font-size:13px;font-weight:900;color:#1B3A2D;text-transform:uppercase;margin:14px 0 6px}
+  .card-jornada input{width:100%;height:54px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 14px;font-size:18px;font-weight:900;color:#1B3A2D;background:white;outline:none;text-align:center}
+  .card-jornada input[type="password"]{text-align:left}
+  .btn-jornada{width:100%;height:54px;border-radius:14px;border:3px solid #1B3A2D;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:900;cursor:pointer;margin-top:10px;text-transform:uppercase}
+  .btn-abrir{background:#1B3A2D;color:white;box-shadow:4px 4px 0 #EAB308}
+  .btn-cerrar-j{background:#EAB308;color:#1B3A2D}
+  .btn-seguir{background:#1AB37A;color:white}
+  .btn-solo-ver{background:white;color:#1B3A2D}
+  .btn-salir-sin{background:white;color:#666}
+  .info-jornada{background:#FFF3CD;border:2px dashed #EAB308;border-radius:12px;padding:12px;font-size:13px;font-weight:700;color:#5A4A00;line-height:1.6;margin-top:12px;text-align:left}
+  .card-cobro{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:8px 8px 0 #EAB308;width:100%;max-width:560px;padding:26px}
+  .card-cobro h2{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:#1B3A2D;text-transform:uppercase;text-align:center}
+  .card-cobro .label{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#1B3A2D;margin-top:14px;display:block}
+  .card-cobro select, .card-cobro input[type="text"]{width:100%;height:52px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 12px;font-weight:800;font-size:16px;background:white;margin-top:6px;outline:none}
+  .fiado-cobro{display:none;margin-top:14px;background:#E0F2FE;border:2.5px solid #1B3A2D;border-radius:12px;padding:14px}
+  .fiado-cobro label{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+  .fiado-cobro select{margin-top:6px}
+  .fiado-cobro input{margin-top:8px}
+  .cobro-item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px dashed #ddd;font-weight:700;color:#1B3A2D;font-size:15px}
+  .modal-mensaje{display:none;position:fixed;inset:0;background:rgba(27,58,45,.78);z-index:300;align-items:center;justify-content:center;padding:16px}
+  .modal-mensaje.open{display:flex}
+  .card-mensaje{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:8px 8px 0 #EAB308;width:100%;max-width:560px;padding:28px;text-align:center}
+  .card-mensaje h2{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  .card-mensaje .datos{background:#FFF3CD;border:2.5px dashed #EAB308;border-radius:14px;padding:16px;margin:16px 0;text-align:left;font-size:16px;font-weight:700;line-height:1.8;color:#1B3A2D}
+  .card-mensaje .datos b{font-size:18px}
+  @media print{ body *{visibility:hidden} #modalTicket, #modalTicket *{visibility:visible} #modalTicket{position:absolute;inset:0;background:white;display:flex} .btn-ticket, .btn-cerrar{display:none} }
+  @media (max-width:900px){ .layout{grid-template-columns:1fr} .pedido{position:static} .card-jornada-grande{max-width:96vw;padding:24px} .card-jornada-grande h2{font-size:32px !important} }
+</style>
+</head>
+<body>
+<!-- TRAMPA ANTI-AUTOFILL: Chrome busca un usuario + clave y los mete en el primer input que pilla. Estos invisibles lo absorben y no tocan los buscadores -->
+<div style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden;" aria-hidden="true">
+  <input type="text" name="fake_username_trap" autocomplete="username" tabindex="-1">
+  <input type="password" name="fake_password_trap" autocomplete="new-password" tabindex="-1">
+</div>
+{% csrf_token %}
+<header>
+  <h1>🍦 HELADERÍA - PUNTO DE VENTA KIOSKO</h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span style="font-weight:900;font-size:14px;">{{ usuario }}</span>
+    <a href="javascript:void(0)" onclick="irAPuntosVenta()" class="btn-volver">← Puntos de Venta</a>
+    <a href="/tickets/" class="btn-volver">🧾 Tickets</a>
+    <a href="javascript:void(0)" onclick="cerrarSesionConJornada()" class="btn-volver">Cerrar Sesión ✕</a>
+    <button onclick="cerrarJornada()" class="btn-volver btn-cierre">🔒 Cerrar Jornada</button>
+  </div>
+</header>
+<div class="banner">
+  <div><b>VENTA RÁPIDA - SIN ASIGNACIÓN DE MESA</b><br><span>Módulo de punto de venta para kiosko. Catálogo distribuido en dos categorías: productos de heladería y entradas / expediciones.</span></div>
+  <div style="text-align:right;font-weight:800;font-size:14px;">Entrada General $7.000<br>Safari Felinos $8.000<br>Menor 90cm / +65 / Discapacidad GRATIS</div>
+</div>
+<div class="layout">
+  <div>
+    <div class="buscador">
+      <input type="text" id="buscarProducto" name="buscar_producto_q" placeholder="🔍 Buscar por nombre de producto... Ej: Vainilla, Chocolate, Entrada General" autocomplete="off" data-lpignore="true" data-1p-ignore="true" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')">
+      <button type="button" onclick="limpiarBuscador()">✕ Limpiar</button>
+    </div>
+    <div class="seccion">🍦 1. Helados y Postres</div>
+    <div class="grid" id="gridHeladeria">
+      {% for p in heladeria %}
+      <div class="prod" data-id="{{ p.id }}" data-name="{{ p.nombre }}" data-price="{{ p.precio }}">
+        {% if p.nombre == "Helado Vainilla" %}<img class="prod-foto" src="/static/img/productos/helado_vainilla.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Helado Chocolate" %}<img class="prod-foto" src="/static/img/productos/helado_chocolate.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Helado Frutilla" %}<img class="prod-foto" src="/static/img/productos/helado_frutilla.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Helado Menta" %}<img class="prod-foto" src="/static/img/productos/helado_menta.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Helado Mango" %}<img class="prod-foto" src="/static/img/productos/helado_mango.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Helado Lúcuma" %}<img class="prod-foto" src="/static/img/productos/helado_lucuma.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Helado Doble" %}<img class="prod-foto" src="/static/img/productos/helado_doble.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Paletas Heladas" or p.nombre == "Helados Paletas" %}<img class="prod-foto" src="/static/img/productos/helados_paletas.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Copa Helado" %}<img class="prod-foto" src="/static/img/productos/copahelado.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Celestino" %}<img class="prod-foto" src="/static/img/productos/celestino.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% else %}<img class="prod-foto" src="{% if p.foto %}{{ p.foto.url }}{% endif %}" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% endif %}
+        <div class="emoji">🍦</div>
+        <div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">{{ p.nombre }}</div><div class="price">${{ p.precio }}</div></div>
+      </div>
+      {% empty %}
+      <div class="prod" data-id="helado_vainilla" data-name="Helado Vainilla" data-price="2500"><img class="prod-foto" src="/static/img/productos/helado_vainilla.jpg" alt="Helado Vainilla" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍦</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Helado Vainilla</div><div class="price">$2.500</div></div></div>
+      <div class="prod" data-id="helado_chocolate" data-name="Helado Chocolate" data-price="2500"><img class="prod-foto" src="/static/img/productos/helado_chocolate.jpg" alt="Helado Chocolate" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍫</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Helado Chocolate</div><div class="price">$2.500</div></div></div>
+      <div class="prod" data-id="helado_frutilla" data-name="Helado Frutilla" data-price="2500"><img class="prod-foto" src="/static/img/productos/helado_frutilla.jpg" alt="Helado Frutilla" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍓</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Helado Frutilla</div><div class="price">$2.500</div></div></div>
+      <div class="prod" data-id="helado_menta" data-name="Helado Menta" data-price="2500"><img class="prod-foto" src="/static/img/productos/helado_menta.jpg" alt="Helado Menta" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🌿</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Helado Menta</div><div class="price">$2.500</div></div></div>
+      <div class="prod" data-id="helado_mango" data-name="Helado Mango" data-price="2500"><img class="prod-foto" src="/static/img/productos/helado_mango.jpg" alt="Helado Mango" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🥭</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Helado Mango</div><div class="price">$2.500</div></div></div>
+      <div class="prod" data-id="helado_lucuma" data-name="Helado Lúcuma" data-price="2500"><img class="prod-foto" src="/static/img/productos/helado_lucuma.jpg" alt="Helado Lúcuma" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍨</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Helado Lúcuma</div><div class="price">$2.500</div></div></div>
+      <div class="prod" data-id="helado_doble" data-name="Helado Doble" data-price="4200"><img class="prod-foto" src="/static/img/productos/helado_doble.jpg" alt="Helado Doble" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍦</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Helado Doble</div><div class="price">$4.200</div></div></div>
+      <div class="prod" data-id="paletas" data-name="Paletas Heladas" data-price="3000"><img class="prod-foto" src="/static/img/productos/helados_paletas.jpg" alt="Paletas Heladas" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍧</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Paletas Heladas</div><div class="price">$3.000</div></div></div>
+      <div class="prod" data-id="copa_helado" data-name="Copa Helado" data-price="3500"><img class="prod-foto" src="/static/img/productos/copahelado.jpg" alt="Copa Helado" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍨</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Copa Helado</div><div class="price">$3.500</div></div></div>
+      <div class="prod" data-id="celestino" data-name="Celestino" data-price="3500"><img class="prod-foto" src="/static/img/productos/celestino.jpg" alt="Celestino" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="emoji">🍦</div><div class="info"><div class="cat">HELADO • KIOSKO</div><div class="name">Celestino</div><div class="price">$3.500</div></div></div>
+      {% endfor %}
+      <div id="sinHeladeria" class="sin-resultado">🔍 Sin resultados para el criterio de búsqueda ingresado.</div>
+    </div>
+    <div class="seccion amarilla">🎟 2. Entradas y Expediciones - Venta disponible en todos los puntos</div>
+    <p style="font-size:14px;font-weight:700;color:#666;margin-bottom:10px;">Categoría de acceso y recorridos. La venta genera ticket con acceso directo, sin derivación a boletería.</p>
+    <div class="grid" id="gridEntretencion">
+      {% for p in entretencion %}
+      <div class="prod entretencion" data-id="{{ p.id }}" data-name="{{ p.nombre }}" data-price="{{ p.precio }}">
+        {% if p.nombre == "Tirolesa" %}<img class="prod-foto" src="/static/img/productos/tirolesa.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Safari Expedition" %}<img class="prod-foto" src="/static/img/productos/expedition.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Safari Jurásico" or p.nombre == "Safari Jurasico" %}<img class="prod-foto" src="/static/img/productos/jurassico.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Safari Felinos" %}<img class="prod-foto" src="/static/img/productos/felinos.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Safari Herbívoros" or p.nombre == "Safari Hervivoros" %}<img class="prod-foto" src="/static/img/productos/hervivoros.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% elif p.nombre == "Entrada General" %}<img class="prod-foto" src="/static/img/productos/leon.jpg" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% else %}<img class="prod-foto" src="{% if p.foto %}{{ p.foto.url }}{% endif %}" alt="{{ p.nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        {% endif %}
+        <div class="emoji">🎟</div>
+        <div class="info"><div class="cat">ENTRADA / SAFARI • VENTA EN TODOS LOS PUNTOS</div><div class="name">{{ p.nombre }}</div><div class="price">{% if p.precio == 0 %}GRATIS{% else %}${{ p.precio }}{% endif %}</div></div>
+      </div>
+      {% empty %}
+      <p style="grid-column:1/-1;padding:20px;font-weight:700;color:#888;font-size:15px;">Sin registros de entretención en base de datos. Ejecutar script de carga de productos.</p>
+      {% endfor %}
+      <div id="sinEntretencion" class="sin-resultado">🔍 Sin resultados para el criterio de búsqueda ingresado.</div>
+    </div>
+  </div>
+  <div class="pedido">
+    <h3>VENTA • HELADERÍA KIOSKO</h3>
+    <p style="font-size:13px;color:#666;margin-top:4px;">Modalidad mostrador - Sin asignación de mesa</p>
+    <div class="buscador-venta">
+      <input type="text" id="buscarVenta" name="buscar_venta_q" placeholder="🔍 Buscar en la venta... Ej: Vainilla" oninput="filtrarVenta()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')">
+      <button type="button" onclick="limpiarBuscadorVenta()">✕</button>
+    </div>
+    <div id="lista" style="margin-top:6px;min-height:120px;flex:1;"></div>
+    <div id="sinVenta" class="sin-venta">🔍 Sin resultados en la venta para el criterio ingresado.</div>
+    <div class="total"><span>Total</span><span id="totalTxt">$0</span></div>
+    <button class="btn" id="btnCobrar">💰 Cobrar →</button>
+    <div class="nota">🎟 Tarifas vigentes - Entradas y safaris.<br><br>• Entrada General $7.000<br>• Safari Felinos - Leones Africanos $8.000<br>• Safari Expedition - Botes Eléctricos $7.000<br>• Safari Herbívoros - Jirafa Shaka $7.000<br>• Safari Jurásico - Dinosaurios Animatronic $7.000<br>• Menor 90cm / +65 / Discapacidad GRATIS</div>
+  </div>
+</div>
+
+<div class="modal" id="modalCobro">
+  <div class="card-cobro">
+    <h2>💰 Cobrar • Heladería</h2>
+    <p style="text-align:center;font-weight:700;color:#666;font-size:14px;margin-top:6px;">Revisa tu venta, elige cómo paga y genera el ticket</p>
+    <div id="cobroItems" style="margin-top:14px;max-height:240px;overflow-y:auto;"></div>
+    <div class="total"><span>Total a cobrar</span><span id="cobroTotal">$0</span></div>
+    <label class="label">Método de pago</label>
+    <select id="cobroPago" onchange="onCambioPagoCobro()">
+      <option value="EFECTIVO">💵 Efectivo</option>
+      <option value="DEBITO">💳 Débito</option>
+      <option value="CREDITO">💳 Crédito</option>
+      <option value="TRANSFERENCIA">🏦 Transferencia</option>
+      <option value="FIADO">📝 Fiado</option>
+    </select>
+    <div class="fiado-cobro" id="cobroFiado">
+      <label>📝 Fiado para — Trabajadores registrados por el admin</label>
+      <select id="cobroTrabajador"></select>
+      <input type="text" id="cobroTrabajadorManual" name="fiado_nombre_q" placeholder="O escribe el nombre si no está en la lista..." autocomplete="off" data-lpignore="true">
+      <label style="display:block;margin-top:10px;">RUT del trabajador</label>
+      <input type="text" id="rut_trabajador" name="fiado_rut_q" placeholder="Ej: 12345678-9" autocomplete="off" data-lpignore="true">
+      <div style="font-size:12px;margin-top:8px;color:#334155;font-weight:700;">Se guardará como: Fiado para <b id="cobroFiadoNombre">—</b></div>
+    </div>
+    <button class="btn-jornada btn-abrir" onclick="generarTicketDesdeCobro()">🧾 Generar Ticket</button>
+    <button class="btn-jornada btn-solo-ver" onclick="cerrarModalCobro()">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal" id="modalTicket">
+  <div>
+    <div class="ticket" id="ticketPapel">
+      <h2>SAVANNA 🍦</h2>
+      <div class="centro">Heladería - Kiosko Sector Juegos<br><span id="ticketNumero">Ticket #---</span><br><span id="ticketFecha"></span><br><span id="ticketUsuario"></span><br><span id="ticketPago"></span></div>
+      <div class="linea"></div>
+      <div id="ticketItems"></div>
+      <div class="total-fila"><span>TOTAL</span><span id="ticketTotal">$0</span></div>
+      <div id="ticketEstado" class="estado estado-pendiente">⏳ PENDIENTE DE PAGO</div>
+      <div class="centro" style="font-size:11px;">Gracias por su compra.<br>Parque Safari</div>
+    </div>
+    <button class="btn-ticket btn-imprimir" onclick="window.print()">🖨 Imprimir Ticket</button>
+    <button class="btn-ticket btn-pagado" id="btnPagado" onclick="marcarPagado()">✅ Marcar Pagado</button>
+    <button class="btn-ticket btn-cerrar" onclick="cerrarTicket()">Cerrar</button>
+  </div>
+</div>
+
+<div class="modal-jornada" id="modalAbrirJornada">
+  <div class="card-jornada">
+    <button onclick="cerrarModalJornadaSoloVer()" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:3px solid #1B3A2D;background:#fff;font-weight:900;cursor:pointer;">✕</button>
+    <div class="icon">🌿🍦</div>
+    <h2>¿Deseas comenzar jornada?</h2>
+    <p>¡Bienvenido a <b>Heladería</b>, <b>{{ usuario }}</b>!<br>Que tengas un excelente turno.<br><br>Para comenzar a vender, abre tu jornada. Así dejamos registrado tu inicio, tu caja inicial y todas tus ventas de hoy.</p>
+    <div class="label-monto">💰 Monto inicial en caja</div>
+    <input type="number" id="montoInicial" name="monto_inicial_q" value="0" min="0" step="1000" autocomplete="off">
+    <button id="btnAbrirJornada" class="btn-jornada btn-abrir" onclick="abrirJornada()">🚀 Sí, comenzar jornada</button>
+    <button onclick="volverSinJornada()" class="btn-jornada btn-salir-sin">← Volver a Puntos de Venta sin abrir jornada</button>
+    <p style="font-size:13px;font-weight:900;color:#B91C1C;margin-top:12px;">⚠ La jornada es obligatoria para vender. Sin jornada no puedes agregar productos ni cobrar.</p>
+    <div class="info-jornada">📌 Al abrir jornada queda registrado: hora de inicio, usuario y monto inicial.<br>Cuando termines, puedes cerrarla desde el botón 🔒 Cerrar Jornada.<br>⏰ La jornada se cierra sola a las 8 horas.</div>
+  </div>
+</div>
+
+<div class="modal-jornada" id="modalCerrarJornada">
+  <div class="card-jornada card-jornada-grande">
+    <div class="icon">👋🧾</div>
+    <h2>¿Deseas cerrar jornada?</h2>
+    <p>¡Buen trabajo hoy, <b>{{ usuario }}</b>!</p>
+    <div class="info-jornada" id="resumenCierre">
+      💰 Monto inicial: <b id="cierreMontoInicial">$0</b><br>
+      🧾 Total vendido: <b id="cierreTotalVendido">$0</b><br>
+      💵 Total en caja esperado: <b id="cierreTotalCaja">$0</b><br>
+      🕐 Hora inicio: <b id="cierreHoraInicio">—</b><br>
+      🕐 Hora cierre: <b id="cierreHoraCierre">—</b><br>
+      👤 Cajero: <b>{{ usuario }}</b> • Punto: <b>Heladería</b>
+    </div>
+    <div class="info-jornada">✅ Cerrar jornada = registrar término + total vendido.<br>➡ Salir sin cerrar = la jornada queda abierta para después.</div>
+    <div style="text-align:left;margin-top:16px;">
+      <div class="label-monto">🔑 Clave de usuario para cerrar jornada *</div>
+      <input type="password" id="claveCierre" name="clave_cierre_no_autofill" placeholder="Ingresa tu clave de usuario" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true">
+      <div id="errorClave" style="display:none;color:#B91C1C;font-weight:900;font-size:14px;margin-top:8px;">❌ Clave incorrecta o vacía. Inténtalo de nuevo.</div>
+    </div>
+    <button class="btn-jornada btn-cerrar-j" onclick="confirmarCerrarJornada()">🔒 Sí, cerrar jornada y salir</button>
+    <button class="btn-jornada btn-salir-sin" onclick="salirSinCerrar()">➡ Salir sin cerrar jornada</button>
+    <button class="btn-jornada btn-seguir" onclick="seguirVendiendo()">🛒 No, seguir vendiendo</button>
+  </div>
+</div>
+
+<div class="modal-mensaje" id="modalMensaje">
+  <div class="card-mensaje">
+    <div id="mensajeIcon" style="font-size:56px;">✅</div>
+    <h2 id="mensajeTitulo">Listo</h2>
+    <div class="datos" id="mensajeDatos" style="display:none;"></div>
+    <p id="mensajeTexto" style="font-size:16px;font-weight:600;color:#444;line-height:1.6;"></p>
+    <button class="btn-jornada btn-abrir" id="mensajeBoton" onclick="cerrarMensaje()">Aceptar</button>
+  </div>
+</div>
+
+<div id="btnCerrarJornada" style="position:fixed; bottom:20px; right:20px; z-index:99; display:none;">
+  <button onclick="cerrarJornada()" style="height:52px; padding:0 20px; border-radius:999px; border:3px solid #1B3A2D; background:#C76B1A; color:white; font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:900; text-transform:uppercase; cursor:pointer; box-shadow:4px 4px 0 #1B3A2D;">🔒 Cerrar Jornada</button>
+</div>
+<script>
+const PUNTO = 'Heladeria';
+const USUARIO_JORNADA = '{{ usuario }}';
+const DURACION_JORNADA_MS = 8 * 60 * 60 * 1000;
+function jornadaKey(){ return 'jornada_' + PUNTO; }
+function jornadaAbierta(){ return sessionStorage.getItem(jornadaKey()) === 'abierta'; }
+function _exigeJornada(){
+  if(!jornadaAbierta()){
+    document.getElementById('modalAbrirJornada').classList.add('open');
+    return false;
+  }
+  return true;
+}
+function getTotalVendido(){ return parseInt(sessionStorage.getItem(jornadaKey()+'_total')||'0'); }
+function getCookie(name){let c=null;document.cookie.split(';').forEach(x=>{let p=x.trim().split('=');if(p[0]===name)c=decodeURIComponent(p[1])});return c}
+function csrfHeaders(){ return {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}; }
+let destinoSalida = '/puntos-venta/';
+let accionMensaje = null;
+function showMensaje(titulo, texto, datosHtml, icon, callback){
+  document.getElementById('mensajeTitulo').textContent = titulo;
+  document.getElementById('mensajeTexto').textContent = texto || '';
+  document.getElementById('mensajeIcon').textContent = icon || '✅';
+  let datosEl = document.getElementById('mensajeDatos');
+  if(datosHtml){ datosEl.innerHTML = datosHtml; datosEl.style.display = 'block'; } else { datosEl.style.display = 'none'; }
+  accionMensaje = callback || null;
+  document.getElementById('modalMensaje').classList.add('open');
+}
+function cerrarMensaje(){
+  document.getElementById('modalMensaje').classList.remove('open');
+  let cb = accionMensaje; accionMensaje = null;
+  if(cb) cb();
+}
+// VOLVER ATRAS SIN ABRIR JORNADA + CERRAR MODAL SOLO VER
+function cerrarModalJornadaSoloVer(){ document.getElementById('modalAbrirJornada').classList.remove('open'); }
+function volverSinJornada(){ location.href = '/puntos-venta/'; }
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ let m = document.getElementById('modalAbrirJornada'); if(m && m.classList.contains('open')) cerrarModalJornadaSoloVer(); } });
+// FIX BUG BUSCADOR CON NOMBRE DE USUARIO: limpia buscadores si Chrome los autocompletó con el usuario
+function limpiarBuscadoresSiTienenUsuario(){
+  let bv = document.getElementById('buscarVenta');
+  let bp = document.getElementById('buscarProducto');
+  if(bv && bv.value && bv.value.trim() === USUARIO_JORNADA.trim()){ bv.value = ''; }
+  if(bp && bp.value && bp.value.trim() === USUARIO_JORNADA.trim()){ bp.value = ''; }
+  // Si el buscador tiene el usuario y no hay productos con ese nombre, también lo limpia
+  if(bv && bv.value && USUARIO_JORNADA && bv.value.indexOf(USUARIO_JORNADA) !== -1 && carrito.length > 0){ bv.value = ''; }
+}
+function verificarExpiracionJornada(){
+  if(!jornadaAbierta()) return false;
+  let inicioStr = sessionStorage.getItem(jornadaKey()+'_inicio');
+  if(!inicioStr) return false;
+  let inicio = new Date(inicioStr).getTime();
+  let ahora = Date.now();
+  if(ahora - inicio >= DURACION_JORNADA_MS){
+    cerrarJornadaAutomatica();
+    return true;
+  }
+  return false;
+}
+async function cerrarJornadaAutomatica(){
+  let monto = parseInt(sessionStorage.getItem(jornadaKey()+'_monto')||'0');
+  let total = getTotalVendido();
+  try{
+    await fetch('/cierre-jornada/', {method:'POST', headers: csrfHeaders(), body: JSON.stringify({punto_venta:PUNTO, punto:PUNTO, usuario: USUARIO_JORNADA, total_vendido: total, monto_final: monto+total, cierre_automatico: true, motivo: '8 horas'})});
+  }catch(e){}
+  sessionStorage.removeItem(jornadaKey());
+  sessionStorage.removeItem(jornadaKey()+'_monto');
+  sessionStorage.removeItem(jornadaKey()+'_inicio');
+  sessionStorage.removeItem(jornadaKey()+'_total');
+  showMensaje('Sesión cerrada automáticamente', 'Se cumplieron las 8 horas de jornada. Se cerró tu jornada y tu sesión.', `💰 Monto inicial: <b>$${monto.toLocaleString('es-CL')}</b><br>🧾 Total vendido: <b>$${total.toLocaleString('es-CL')}</b><br>💵 Total en caja: <b>$${(monto+total).toLocaleString('es-CL')}</b><br>⏰ Cierre automático por 8 horas`, '⏰', ()=>{ location.href = '/login/'; });
+  setTimeout(()=>{ location.href = '/login/'; }, 5000);
+}
+setInterval(verificarExpiracionJornada, 60000);
+async function backendJornadaAbierta(){
+  try{
+    let r = await fetch('/api/jornada-abierta/?punto_venta=' + encodeURIComponent(PUNTO));
+    let d = await r.json();
+    return d;
+  }catch(e){ return null; }
+}
+async function verificarJornadaAlEntrar(){
+  limpiarBuscadoresSiTienenUsuario();
+  if(verificarExpiracionJornada()) return;
+  let backend = await backendJornadaAbierta();
+  if(backend && backend.abierta){
+    if(backend.usuario && backend.usuario !== USUARIO_JORNADA){
+      document.getElementById('modalAbrirJornada').classList.remove('open');
+      document.getElementById('btnCerrarJornada').style.display = 'none';
+      showMensaje('Punto ocupado', 'Heladería ya tiene jornada abierta por ' + backend.usuario + '. No puedes abrir otra hasta que la cierre.', '', '🔒', ()=>{ location.href = '/puntos-venta/'; });
+      return;
+    }
+    if(!jornadaAbierta()){
+      sessionStorage.setItem(jornadaKey(), 'abierta');
+      if(backend.monto_inicial != null) sessionStorage.setItem(jornadaKey()+'_monto', String(backend.monto_inicial));
+      if(!sessionStorage.getItem(jornadaKey()+'_inicio')) sessionStorage.setItem(jornadaKey()+'_inicio', new Date().toISOString());
+      if(!sessionStorage.getItem(jornadaKey()+'_total')) sessionStorage.setItem(jornadaKey()+'_total', '0');
+    }
+    document.getElementById('modalAbrirJornada').classList.remove('open');
+    document.getElementById('btnCerrarJornada').style.display = 'block';
+    let inicioStr = sessionStorage.getItem(jornadaKey()+'_inicio');
+    if(inicioStr){
+      let restante = DURACION_JORNADA_MS - (Date.now() - new Date(inicioStr).getTime());
+      if(restante > 0 && restante < 30*60*1000){
+        showMensaje('Queda poco para las 8 horas', 'Tu jornada se cerrará sola cuando se cumplan las 8 horas.', `⏰ Tiempo restante: <b>${Math.floor(restante/60000)} minutos</b>`, '⏰');
+      }
+    }
+    return;
+  }
+  if(jornadaAbierta() && backend && backend.abierta === false){
+    sessionStorage.removeItem(jornadaKey());
+    sessionStorage.removeItem(jornadaKey()+'_monto');
+    sessionStorage.removeItem(jornadaKey()+'_inicio');
+    sessionStorage.removeItem(jornadaKey()+'_total');
+  }
+  if(!jornadaAbierta()){
+    document.getElementById('modalAbrirJornada').classList.add('open');
+    document.getElementById('btnCerrarJornada').style.display = 'none';
+  } else {
+    document.getElementById('modalAbrirJornada').classList.remove('open');
+    document.getElementById('btnCerrarJornada').style.display = 'block';
+    let inicioStr = sessionStorage.getItem(jornadaKey()+'_inicio');
+    if(inicioStr){
+      let restante = DURACION_JORNADA_MS - (Date.now() - new Date(inicioStr).getTime());
+      if(restante > 0 && restante < 30*60*1000){
+        showMensaje('Queda poco para las 8 horas', 'Tu jornada se cerrará sola cuando se cumplan las 8 horas.', `⏰ Tiempo restante: <b>${Math.floor(restante/60000)} minutos</b>`, '⏰');
+      }
+    }
+  }
+}
+async function abrirJornada(){
+  if(jornadaAbierta()){
+    showMensaje('Jornada ya abierta', 'Ya tienes una jornada abierta en Heladería. Ciérrala antes de abrir otra.', '', '⚠');
+    document.getElementById('modalAbrirJornada').classList.remove('open');
+    document.getElementById('btnCerrarJornada').style.display = 'block';
+    return;
+  }
+  let btn = document.getElementById('btnAbrirJornada');
+  if(btn){ btn.disabled = true; btn.textContent = 'Verificando...'; }
+  try{
+    let check = await backendJornadaAbierta();
+    if(check && check.abierta){
+      if(check.usuario && check.usuario !== USUARIO_JORNADA){
+        showMensaje('Punto ocupado', 'Heladería ya tiene jornada abierta por ' + check.usuario + '. No puedes abrir otra hasta que la cierre.', '', '🔒', ()=>{ location.href = '/puntos-venta/'; });
+        return;
+      }
+      showMensaje('Jornada ya abierta', 'Ya existe una jornada abierta en Heladería por ' + (check.usuario || '') + '. Ciérrala antes de abrir otra.', '', '⚠');
+      sessionStorage.setItem(jornadaKey(), 'abierta');
+      if(check.monto_inicial != null) sessionStorage.setItem(jornadaKey()+'_monto', String(check.monto_inicial));
+      if(!sessionStorage.getItem(jornadaKey()+'_inicio')) sessionStorage.setItem(jornadaKey()+'_inicio', new Date().toISOString());
+      if(!sessionStorage.getItem(jornadaKey()+'_total')) sessionStorage.setItem(jornadaKey()+'_total', '0');
+      document.getElementById('modalAbrirJornada').classList.remove('open');
+      document.getElementById('btnCerrarJornada').style.display = 'block';
+      return;
+    }
+    let monto = parseInt(document.getElementById('montoInicial').value || 0);
+    if(isNaN(monto) || monto < 0) monto = 0;
+    let ahora = new Date();
+    let resp = await fetch('/api/apertura-jornada/', {method:'POST', headers: csrfHeaders(), body: JSON.stringify({punto_venta:PUNTO, punto:PUNTO, monto_inicial:monto, usuario: USUARIO_JORNADA})});
+    let data = {};
+    try{ data = await resp.json(); }catch(e){ data = {ok:false, error:'Respuesta no JSON del servidor'}; }
+    if(!data.ok){
+      showMensaje('No se pudo abrir jornada', data.error || 'Ya tienes una jornada abierta.', '', '❌');
+      return;
+    }
+    sessionStorage.setItem(jornadaKey(), 'abierta');
+    sessionStorage.setItem(jornadaKey()+'_monto', monto);
+    sessionStorage.setItem(jornadaKey()+'_inicio', ahora.toISOString());
+    sessionStorage.setItem(jornadaKey()+'_total', '0');
+    try{
+      let hist = JSON.parse(localStorage.getItem('jornada_historial') || '[]');
+      hist.push({id: Date.now(), punto_venta: PUNTO, punto: PUNTO, usuario: USUARIO_JORNADA || 'cajero', fecha: ahora.toISOString().slice(0,10), hora_apertura: ahora.toLocaleString('es-CL'), hora_cierre: '', monto_inicial: monto, monto_final: '', abierta: true});
+      localStorage.setItem('jornada_historial', JSON.stringify(hist));
+    }catch(e){}
+    document.getElementById('modalAbrirJornada').classList.remove('open');
+    document.getElementById('btnCerrarJornada').style.display = 'block';
+    showMensaje('¡Jornada abierta con éxito!', 'Bienvenido a Heladería, que tengas un excelente turno.', `👤 Cajero: <b>${USUARIO_JORNADA}</b><br>📍 Punto: <b>Heladería</b><br>💰 Monto inicial: <b>$${monto.toLocaleString('es-CL')}</b><br>🕐 Hora inicio: <b>${ahora.toLocaleString('es-CL')}</b><br>⏰ Cierre automático: <b>8 horas</b>`, '🌿🍦');
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = '🚀 Sí, comenzar jornada'; }
+  }
+}
+function entrarSinJornada(){ showMensaje('Jornada obligatoria', 'Debes abrir jornada para vender en Heladería. Sin jornada no puedes agregar productos ni cobrar.', '', '🔒'); }
+function mostrarModalCerrar(destino){
+  destinoSalida = destino || '/puntos-venta/';
+  let montoInicial = parseInt(sessionStorage.getItem(jornadaKey()+'_monto')||'0');
+  let total = getTotalVendido();
+  let inicioStr = sessionStorage.getItem(jornadaKey()+'_inicio');
+  let horaInicio = inicioStr ? new Date(inicioStr).toLocaleString('es-CL') : '—';
+  document.getElementById('cierreMontoInicial').textContent = '$'+montoInicial.toLocaleString('es-CL');
+  document.getElementById('cierreTotalVendido').textContent = '$'+total.toLocaleString('es-CL');
+  document.getElementById('cierreTotalCaja').textContent = '$'+(montoInicial+total).toLocaleString('es-CL');
+  document.getElementById('cierreHoraInicio').textContent = horaInicio;
+  document.getElementById('cierreHoraCierre').textContent = new Date().toLocaleString('es-CL');
+  document.getElementById('claveCierre').value = '';
+  document.getElementById('errorClave').style.display = 'none';
+  document.getElementById('modalCerrarJornada').classList.add('open');
+  setTimeout(()=>{ document.getElementById('claveCierre').focus(); }, 200);
+}
+function seguirVendiendo(){ document.getElementById('modalCerrarJornada').classList.remove('open'); }
+function salirSinCerrar(){ location.href = destinoSalida; }
+async function verificarClave(clave){
+  try{
+    let r = await fetch('/api/verificar-clave/', {method:'POST', headers: csrfHeaders(), body: JSON.stringify({usuario: USUARIO_JORNADA, clave: clave, password: clave})});
+    let d = await r.json().catch(()=>({}));
+    if(r.ok && (d.ok === true || d.valida === true || d.correcta === true)) return {ok:true};
+    return {ok:false};
+  }catch(e){
+    return {ok:false};
+  }
+}
+async function confirmarCerrarJornada(){
+  let clave = document.getElementById('claveCierre').value.trim();
+  let errorEl = document.getElementById('errorClave');
+  if(!clave){
+    errorEl.textContent = '❌ Ingresa tu clave de usuario para cerrar la jornada.';
+    errorEl.style.display = 'block';
+    document.getElementById('claveCierre').focus();
+    return;
+  }
+  let ver = await verificarClave(clave);
+  if(!ver.ok){
+    errorEl.textContent = '❌ Clave incorrecta. No se puede cerrar la jornada.';
+    errorEl.style.display = 'block';
+    document.getElementById('claveCierre').value = '';
+    document.getElementById('claveCierre').focus();
+    return;
+  }
+  let monto = parseInt(sessionStorage.getItem(jornadaKey()+'_monto')||'0');
+  let total = getTotalVendido();
+  let inicioStr = sessionStorage.getItem(jornadaKey()+'_inicio');
+  let horaInicio = inicioStr ? new Date(inicioStr).toLocaleString('es-CL') : '—';
+  let horaCierre = new Date().toLocaleString('es-CL');
+  sessionStorage.removeItem(jornadaKey());
+  sessionStorage.removeItem(jornadaKey()+'_monto');
+  sessionStorage.removeItem(jornadaKey()+'_inicio');
+  sessionStorage.removeItem(jornadaKey()+'_total');
+  fetch('/cierre-jornada/', {method:'POST', headers: csrfHeaders(), body: JSON.stringify({punto_venta:PUNTO, punto:PUNTO, usuario: USUARIO_JORNADA, total_vendido: total, monto_final: monto+total, clave_verificada: true})})
+    .then(r=>r.text()).then(t=>{ console.log('Cierre jornada:', t.slice(0,300)); }).catch(e=> console.error('Error cierre jornada:', e));
+  try{
+    let hist = JSON.parse(localStorage.getItem('jornada_historial') || '[]');
+    for(let i=hist.length-1; i>=0; i--){ if(hist[i].punto_venta===PUNTO && hist[i].abierta){ hist[i].abierta=false; hist[i].hora_cierre=horaCierre; hist[i].monto_final=monto+total; hist[i].total_vendido=total; break; } }
+    localStorage.setItem('jornada_historial', JSON.stringify(hist));
+  }catch(e){}
+  document.getElementById('modalCerrarJornada').classList.remove('open');
+  showMensaje('¡Jornada cerrada, buen trabajo!', 'Se cerró tu jornada y se registró tu cierre con tu clave.', `👤 Cajero: <b>${USUARIO_JORNADA}</b><br>📍 Punto: <b>Heladería</b><br>💰 Monto inicial: <b>$${monto.toLocaleString('es-CL')}</b><br>🧾 Total vendido: <b>$${total.toLocaleString('es-CL')}</b><br>💵 Total en caja: <b>$${(monto+total).toLocaleString('es-CL')}</b><br>🕐 Inicio: <b>${horaInicio}</b><br>🕐 Cierre: <b>${horaCierre}</b>`, '👋🧾', ()=>{ location.href = destinoSalida; });
+}
+function cerrarJornada(){ if(!jornadaAbierta()){ location.href='/puntos-venta/'; return; } mostrarModalCerrar('/puntos-venta/'); }
+function irAPuntosVenta(){ if(jornadaAbierta()){ mostrarModalCerrar('/puntos-venta/'); return; } location.href = '/puntos-venta/'; }
+function cerrarSesionConJornada(){ if(jornadaAbierta()){ mostrarModalCerrar('/login/'); return; } location.href = '/login/'; }
+function normalizar(texto){ return (texto||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ñ/g,'n').trim(); }
+function normalizarNombre(txt){ return normalizar(txt).replace(/[^a-z0-9]/g,''); }
+function emojiPorNombre(nombre){
+  nombre = normalizar(nombre);
+  if(nombre.includes('vainilla')) return '🍦';
+  if(nombre.includes('chocolate')) return '🍫';
+  if(nombre.includes('frutilla')) return '🍓';
+  if(nombre.includes('menta')) return '🌿';
+  if(nombre.includes('mango')) return '🥭';
+  if(nombre.includes('lucuma')) return '🍨';
+  if(nombre.includes('cono')) return '🍦';
+  if(nombre.includes('paleta')) return '🍧';
+  if(nombre.includes('entrada')) return '🎫';
+  if(nombre.includes('felino')) return '🦁';
+  if(nombre.includes('expedition') || nombre.includes('bote')) return '🚤';
+  if(nombre.includes('herbivoro') || nombre.includes('hervivoro')) return '🦒';
+  if(nombre.includes('dino') || nombre.includes('jurasico')) return '🦕';
+  if(nombre.includes('gratis') || nombre.includes('menor') || nombre.includes('discapacidad')) return '🆓';
+  return '🍦';
+}
+document.getElementById('buscarProducto').addEventListener('input', function(){ let q = normalizar(this.value); filtrarGrid('gridHeladeria', 'sinHeladeria', q); filtrarGrid('gridEntretencion', 'sinEntretencion', q); });
+function filtrarGrid(gridId, sinId, q){ let grid = document.getElementById(gridId); let prods = grid.querySelectorAll('.prod'); let visibles = 0; prods.forEach(p=>{ let nombre = normalizar(p.dataset.name); let ok = !q || nombre.includes(q); p.style.display = ok ? '' : 'none'; if(ok) visibles++; }); let sin = document.getElementById(sinId); if(sin) sin.style.display = (q && visibles===0) ? 'block' : 'none'; }
+function limpiarBuscador(){ document.getElementById('buscarProducto').value = ''; filtrarGrid('gridHeladeria', 'sinHeladeria', ''); filtrarGrid('gridEntretencion', 'sinEntretencion', ''); document.getElementById('buscarProducto').focus(); }
+function filtrarVenta(){ let q = normalizar(document.getElementById('buscarVenta').value); let items = document.querySelectorAll('#lista .item'); let visibles = 0; items.forEach(it=>{ let texto = normalizar(it.textContent); let ok = !q || texto.includes(q); it.style.display = ok ? 'flex' : 'none'; if(ok) visibles++; }); let sin = document.getElementById('sinVenta'); if(sin) sin.style.display = (q && visibles===0 && items.length>0) ? 'block' : 'none'; }
+function limpiarBuscadorVenta(){ document.getElementById('buscarVenta').value = ''; filtrarVenta(); document.getElementById('buscarVenta').focus(); }
+let carrito = []; let ventaActualId = null; let ultimoTicketItems = [];
+let trabajadoresDisponibles = [
+  {% for t in trabajadores %}
+  {id: "{{ t.id }}", nombre: "{{ t.nombre|escapejs }}", rut: "{{ t.rut|default:''|escapejs }}"},
+  {% endfor %}
+];
+async function cargarTrabajadoresCobro(){
+  if(trabajadoresDisponibles.length > 0) return;
+  try{
+    let r = await fetch('/api/trabajadores/');
+    let d = await r.json();
+    let lista = d.trabajadores || d.usuarios || d.data || d;
+    if(Array.isArray(lista) && lista.length){
+      trabajadoresDisponibles = lista.map(x => ({id: x.id || x.pk || x.username, nombre: x.nombre || x.trabajador || x.name || x.username, rut: x.rut || ''}));
+    }
+  }catch(e){}
+}
+function opcionesTrabajadoresCobro(){
+  if(trabajadoresDisponibles.length === 0) return `<option value="">— No hay trabajadores registrados —</option>`;
+  return `<option value="">— Elige trabajador —</option>` + trabajadoresDisponibles.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
+}
+function recalcularTotal(){ return carrito.reduce((a,x)=>a + x.precio * x.cant, 0); }
+document.querySelectorAll('.prod').forEach(p=>{ p.addEventListener('click',()=>{ if(!_exigeJornada()) return; let id = p.dataset.id || p.dataset.name; let nombre = p.dataset.name; let precio = parseInt(p.dataset.price); if(isNaN(precio) || precio < 0) precio = 0; let ex = carrito.find(x=>x.nombre===nombre); if(ex) ex.cant++; else carrito.push({id:id, nombre:nombre, precio:precio, cant:1, cantidad:1}); render(); }); });
+function cambiarCant(nombre, delta){ let ex = carrito.find(x=>x.nombre===nombre); if(!ex) return; ex.cant += delta; ex.cantidad = ex.cant; if(ex.cant <= 0) carrito = carrito.filter(x=>x.nombre!==nombre); render(); }
+function quitar(nombre){ carrito = carrito.filter(x=>x.nombre!==nombre); render(); }
+function render(){ let l=document.getElementById('lista'); let total = recalcularTotal(); if(carrito.length===0) l.innerHTML='<p style="text-align:center;color:#888;padding:20px;font-weight:700;font-size:15px;">Seleccione productos para agregar a la venta</p>'; else l.innerHTML=carrito.map(it=>`<div class="item"><span>${emojiPorNombre(it.nombre)} ${it.nombre} <span class="qty">x${it.cant}</span><br><button class="qty-btn" onclick="cambiarCant('${it.nombre.replace(/'/g,"\\'")}', -1)">−</button> <button class="qty-btn" onclick="cambiarCant('${it.nombre.replace(/'/g,"\\'")}', 1)">+</button></span><b>$${(it.precio*it.cant).toLocaleString('es-CL')} <span class="del" onclick="quitar('${it.nombre.replace(/'/g,"\\'")}')">✕</span></b></div>`).join(''); document.getElementById('totalTxt').textContent='$'+total.toLocaleString('es-CL'); filtrarVenta(); }
+function mostrarTicket(venta_id, numero, tipoPago, trabajadorNombre, rutTrabajador){ ventaActualId = venta_id; document.getElementById('ticketNumero').textContent = 'Ticket #' + (numero || venta_id); document.getElementById('ticketFecha').textContent = new Date().toLocaleString('es-CL'); document.getElementById('ticketUsuario').textContent = 'Cajero: ' + USUARIO_JORNADA + ' • Punto: ' + PUNTO; document.getElementById('ticketPago').textContent = 'Pago: ' + tipoPago + (trabajadorNombre ? ' — Fiado para ' + trabajadorNombre : '') + (rutTrabajador ? ' • RUT ' + rutTrabajador : ''); document.getElementById('ticketItems').innerHTML = ultimoTicketItems.map(it=>`<div class="fila"><span>${emojiPorNombre(it.nombre)} ${it.nombre} x${it.cant}</span><span>$${(it.precio*it.cant).toLocaleString('es-CL')}</span></div>`).join(''); let total = ultimoTicketItems.reduce((a,x)=>a+x.precio*x.cant,0); document.getElementById('ticketTotal').textContent = '$' + total.toLocaleString('es-CL'); let est = document.getElementById('ticketEstado'); if(tipoPago === 'FIADO'){ est.textContent = '📝 FIADO PARA ' + trabajadorNombre + (rutTrabajador ? ' • RUT ' + rutTrabajador : ''); est.className = 'estado estado-pendiente'; document.getElementById('btnPagado').style.display = 'none'; } else { est.textContent = '⏳ PENDIENTE DE PAGO'; est.className = 'estado estado-pendiente'; document.getElementById('btnPagado').style.display = 'block'; document.getElementById('btnPagado').textContent = '✅ Marcar Pagado'; } document.getElementById('modalTicket').classList.add('open'); }
+function cerrarTicket(){ document.getElementById('modalTicket').classList.remove('open'); }
+async function marcarPagado(){
+  if(!ventaActualId) return;
+  let est = document.getElementById('ticketEstado');
+  let r = await fetch('/api/venta/' + ventaActualId + '/pagado/', {method:'POST', headers: csrfHeaders(), body: JSON.stringify({})});
+  let d = await r.json().catch(()=>({ok:false}));
+  if(!d.ok){
+    let r2 = await fetch('/api/pedido/' + ventaActualId + '/pagado/', {method:'POST', headers: csrfHeaders(), body: JSON.stringify({})});
+    d = await r2.json().catch(()=>({ok:false}));
+  }
+  if(d.ok || r.ok || r.status===404){ est.textContent = '✅ PAGADO'; est.className = 'estado estado-pagado'; document.getElementById('btnPagado').style.display = 'none'; showMensaje('Ticket pagado', 'Venta cerrada correctamente.', `🧾 Ticket: <b>#${ventaActualId}</b><br>✅ Estado: <b>PAGADO</b>`, '✅'); } else { showMensaje('Error', 'No se pudo marcar como pagado: ' + (d.error||'Verificar endpoint'), '', '❌'); }
+}
+async function abrirModalCobro(){
+  if(!_exigeJornada()) return;
+  if(carrito.length===0){ showMensaje('Sin productos', 'Debe seleccionar al menos un producto para cobrar.', '', '⚠'); return; }
+  await cargarTrabajadoresCobro();
+  document.getElementById('cobroItems').innerHTML = carrito.map(it=>`<div class="cobro-item"><span>${emojiPorNombre(it.nombre)} ${it.nombre} x${it.cant}</span><b>$${(it.precio*it.cant).toLocaleString('es-CL')}</b></div>`).join('');
+  document.getElementById('cobroTotal').textContent = '$' + recalcularTotal().toLocaleString('es-CL');
+  document.getElementById('cobroPago').value = 'EFECTIVO';
+  document.getElementById('cobroFiado').style.display = 'none';
+  document.getElementById('cobroTrabajador').innerHTML = opcionesTrabajadoresCobro();
+  document.getElementById('cobroTrabajadorManual').value = '';
+  document.getElementById('rut_trabajador').value = '';
+  document.getElementById('cobroFiadoNombre').textContent = '—';
+  document.getElementById('modalCobro').classList.add('open');
+}
+function cerrarModalCobro(){ document.getElementById('modalCobro').classList.remove('open'); }
+function onCambioPagoCobro(){
+  let val = document.getElementById('cobroPago').value;
+  let esFiado = val === 'FIADO';
+  document.getElementById('cobroFiado').style.display = esFiado ? 'block' : 'none';
+  if(esFiado && trabajadoresDisponibles.length === 0){
+    cargarTrabajadoresCobro().then(()=>{ document.getElementById('cobroTrabajador').innerHTML = opcionesTrabajadoresCobro(); });
+  }
+}
+document.getElementById('cobroTrabajador')?.addEventListener('change', function(){
+  let txt = this.options[this.selectedIndex] ? this.options[this.selectedIndex].text : '—';
+  document.getElementById('cobroFiadoNombre').textContent = this.value ? txt : '—';
+  let sel = trabajadoresDisponibles.find(t => String(t.id) === String(this.value));
+  if(sel && sel.rut) document.getElementById('rut_trabajador').value = sel.rut;
+  if(!this.value) document.getElementById('rut_trabajador').value = '';
+  if(this.value) document.getElementById('cobroTrabajadorManual').value = '';
+});
+document.getElementById('cobroTrabajadorManual')?.addEventListener('input', function(){
+  if(this.value.trim()){
+    document.getElementById('cobroFiadoNombre').textContent = this.value.trim();
+    document.getElementById('cobroTrabajador').value = '';
+  }
+});
+async function generarTicketDesdeCobro(){
+  if(!_exigeJornada()) return;
+  let total = recalcularTotal();
+  if(total < 0){ showMensaje('Total inválido', 'Revisa los productos.', '', '⚠'); return; }
+  let tipoPago = document.getElementById('cobroPago').value;
+  let trabajadorId = '';
+  let trabajadorNombre = '';
+  let rutTrabajador = '';
+  if(tipoPago === 'FIADO'){
+    let sel = document.getElementById('cobroTrabajador');
+    let manual = document.getElementById('cobroTrabajadorManual').value.trim();
+    if(sel && sel.value){ trabajadorId = sel.value; trabajadorNombre = sel.options[sel.selectedIndex].text; }
+    else if(manual){ trabajadorNombre = manual; trabajadorId = ''; }
+    if(!trabajadorNombre || trabajadorNombre === '— Elige trabajador —' || trabajadorNombre === '— No hay trabajadores registrados —'){ showMensaje('Falta trabajador', 'Elige un trabajador para el Fiado.', '', '📝'); return; }
+    rutTrabajador = document.getElementById('rut_trabajador').value.trim();
+    if(!rutTrabajador){ showMensaje('Falta RUT', 'Escribe el RUT del trabajador para el Fiado.', '', '📝'); return; }
+  }
+  ultimoTicketItems = JSON.parse(JSON.stringify(carrito));
+  try{
+    let resp = await fetch('/api/crear-venta-rapida/', { method:'POST', headers: csrfHeaders(), body: JSON.stringify({punto: PUNTO, punto_venta: PUNTO, usuario: USUARIO_JORNADA, items: carrito, total: total, tipo_pago: tipoPago, trabajador: trabajadorId, trabajador_nombre: trabajadorNombre, rut: rutTrabajador, rut_trabajador: rutTrabajador, trabajador_rut: rutTrabajador}) });
+    let texto = await resp.text();
+    let data;
+    try{ data = JSON.parse(texto); } catch(e){ showMensaje('Error del servidor', 'El servidor devolvió HTML, no JSON. Código: '+resp.status+' - Verificar /api/crear-venta-rapida/', '', '❌'); return; }
+    if(!data.ok){ showMensaje('Error', data.error||'No se pudo crear la venta', '', '❌'); return; }
+    cerrarModalCobro();
+    mostrarTicket(data.venta_id, data.ticket || data.venta_id, tipoPago, trabajadorNombre, rutTrabajador);
+    let totalVendido = getTotalVendido() + total;
+    sessionStorage.setItem(jornadaKey()+'_total', String(totalVendido));
+    carrito=[]; render();
+  }catch(e){ showMensaje('Error de conexión', String(e), '', '❌'); }
+}
+document.getElementById('btnCobrar').addEventListener('click', abrirModalCobro);
+render();
+document.addEventListener('DOMContentLoaded', function(){
+  limpiarBuscadoresSiTienenUsuario();
+  verificarJornadaAlEntrar();
+
+  let bv = document.getElementById('buscarVenta');
+  let bp = document.getElementById('buscarProducto');
+  if(bv) bv.addEventListener('focus', limpiarBuscadoresSiTienenUsuario);
+  if(bp) bp.addEventListener('focus', limpiarBuscadoresSiTienenUsuario);
+  // Limpia también 500ms después, por si el autofill llega tarde
+  setTimeout(limpiarBuscadoresSiTienenUsuario, 500);
+});
+document.getElementById('claveCierre')?.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ confirmarCerrarJornada(); } });
+window.addEventListener('pageshow', function(e){ if(e.persisted){ limpiarBuscadoresSiTienenUsuario(); window.location.reload(); } });
+history.pushState(null, '', location.href);
+window.onpopstate = function(){ window.location.reload(); };
+</script>
+<script>
+// CIERRE SOLO POR INACTIVIDAD - SOLO PARA FOTO 30 SEG, EN REAL 1800000 = 30 MIN
+let ultimaActividad = Date.now();
+let yaCerre = false;
+['mousemove','keydown','click','touchstart','scroll'].forEach(ev => {
+  document.addEventListener(ev, ()=>{ ultimaActividad = Date.now(); });
+});
+setInterval(()=>{
+  if(yaCerre) return;
+  if(Date.now() - ultimaActividad > 30000){
+    yaCerre = true;
+    // Borra la sesión en el servidor y te manda al login con aviso
+    fetch('/logout/', {credentials:'same-origin'}).finally(()=>{
+      location.href = '/login/?expired=1';
+    });
+  }
+}, 5000);
+</script>
+</body>
+</html>

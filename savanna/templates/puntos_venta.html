@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Puntos de Venta</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body { min-height:100vh; background:#F5EFE6; background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px); background-size:24px 24px; font-family:'Inter',sans-serif; padding:20px; }
+.header { max-width:1150px; margin:0 auto 20px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0px #1B3A2D; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:10px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.welcome { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.welcome em{ color:#C76B1A; font-style:normal; }
+.buscar { max-width:1150px; margin:0 auto 16px auto; display:block; width:100%; height:46px; border:3px solid #1B3A2D; border-radius:14px; padding:0 14px; font-size:14px; font-weight:700; background:white; outline:none; }
+.grid { max-width:1150px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+.card { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; overflow:hidden; box-shadow:6px 6px 0px #1B3A2D; padding:22px; display:block; text-decoration:none; }
+.card:hover { transform:translate(-2px,-2px); box-shadow:8px 8px 0px #1B3A2D; }
+.card .icon { font-size:44px; }
+.card .title { margin-top:10px; font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.card .desc { margin-top:6px; font-size:13px; font-weight:600; color:#6B5A45; line-height:1.4; }
+.card .rf { margin-top:10px; font-size:10px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:#8A7E6E; }
+.badge { display:inline-block; margin-top:10px; padding:4px 12px; border-radius:999px; font-size:11px; font-weight:900; }
+.activo { background:#1AB37A; color:white; }
+.inactivo { background:#FFD1D1; color:#8B0000; }
+.btn { margin-top:14px; width:100%; height:50px; border-radius:14px; border:3px solid #1B3A2D; background:#1B3A2D; color:white; font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:900; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.btn-amarillo { background:#EAB308; color:#1B3A2D; }
+.btn-volver { height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center; }
+.sin-resultado{display:none;max-width:1150px;margin:0 auto;background:#FFFBF2;border:2.5px dashed #1B3A2D;border-radius:14px;padding:20px;text-align:center;font-weight:800;color:#888}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="logo"><b>SAVANNA</b> PUNTOS DE VENTA</div>
+    <div class="welcome">Seleccione el <em>Local</em></div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span style="font-weight:900; font-size:12px; text-transform:uppercase;">👤 {{ usuario|default:"admin" }}</span>
+    <a href="/admin-dashboard/" class="btn-volver">← Volver</a>
+    <a href="/logout/" class="btn-volver">Cerrar Sesión</a>
+  </div>
+</div>
+
+<input type="text" id="buscarPunto" class="buscar" placeholder="🔍 Buscar por nombre de punto de venta... Ej: Restaurant, Peluches, Heladería" value="{{ buscar }}" oninput="filtrarPuntos()">
+
+<div class="grid" id="gridPuntos">
+  {% for punto in puntos %}
+  <div class="card" data-nombre="{{ punto.nombre }} {{ punto.ubicacion }}">
+    <div class="icon">{% if 'Restaurant' in punto.nombre %}🍔{% elif 'Peluche' in punto.nombre %}🧸{% elif 'Helader' in punto.nombre %}🍦{% elif 'Tirolesa' in punto.nombre %}🎢{% else %}🏪{% endif %}</div>
+    <div class="title">{{ punto.nombre }}</div>
+    <div class="desc">
+      {% if 'Restaurant' in punto.nombre %}Módulo con asignación de mesas A1 a H7. El mesero registra el pedido, cocina lo prepara y se genera cobro con ticket.
+      {% elif 'Peluche' in punto.nombre %}Módulo de venta rápida sin asignación de mesa. Categorías: peluchería y entradas / expediciones.
+      {% elif 'Helader' in punto.nombre %}Módulo de venta rápida sin asignación de mesa. Categorías: helados, postres y entradas / expediciones.
+      {% elif 'Tirolesa' in punto.nombre %}Módulo de venta rápida sin asignación de mesa. Categorías: actividades de tirolesa y entradas / expediciones.
+      {% else %}{{ punto.ubicacion|default:"Punto de venta Savanna" }}{% endif %}
+    </div>
+    <div class="rf">RF02 • {% if 'Restaurant' in punto.nombre %}CON MESAS{% else %}SIN MESAS - VENTA RÁPIDA{% endif %}</div>
+    {% if punto.activo %}<span class="badge activo">● ACTIVO</span>{% else %}<span class="badge inactivo">● INACTIVO</span>{% endif %}
+    {% if 'Restaurant' in punto.nombre %}
+      <a href="/mesas/?punto=restaurant" style="text-decoration:none;"><div class="btn">Ver Mesas A1 - H7 →</div></a>
+      <a href="/mesero/" style="text-decoration:none;"><div class="btn btn-amarillo">Ir a Mesero →</div></a>
+    {% elif 'Peluche' in punto.nombre %}
+      <a href="/peluches/" style="text-decoration:none;"><div class="btn">Ir a Peluches →</div></a>
+    {% elif 'Helader' in punto.nombre %}
+      <a href="/heladeria/" style="text-decoration:none;"><div class="btn">Ir a Heladería →</div></a>
+    {% elif 'Tirolesa' in punto.nombre %}
+      <a href="/tirolesa/" style="text-decoration:none;"><div class="btn">Ir a Tirolesa →</div></a>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="card" style="grid-column:1/-1; text-align:center;">No hay puntos de venta creados todavía.<br>Créalos en el admin o en la BD.</div>
+  {% endfor %}
+</div>
+<div id="sinPuntos" class="sin-resultado">🔍 Sin resultados para el criterio de búsqueda ingresado.</div>
+
+<script>
+function normalizar(texto){
+  return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+function filtrarPuntos(){
+  let q = normalizar(document.getElementById('buscarPunto').value);
+  let visibles = 0;
+  document.querySelectorAll('#gridPuntos .card').forEach(c=>{
+    let texto = normalizar(c.dataset.nombre + ' ' + (c.querySelector('.title') ? c.querySelector('.title').textContent : '') + ' ' + (c.querySelector('.desc') ? c.querySelector('.desc').textContent : ''));
+    let ok = !q || texto.includes(q);
+    c.style.display = ok ? 'block' : 'none';
+    if(ok) visibles++;
+  });
+  document.getElementById('sinPuntos').style.display = (q && visibles===0) ? 'block' : 'none';
+}
+</script>
+</body>
+</html>

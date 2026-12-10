@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Elige Punto de Venta</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  min-height: 100vh;
+  background: #F5EFE6;
+  background-image: radial-gradient(#E8DCC8 1.6px, transparent 1.6px);
+  background-size: 24px 24px;
+  font-family: 'Inter', sans-serif;
+  padding: 20px;
+}
+.header {
+  max-width: 1150px;
+  margin: 0 auto 20px auto;
+  background: #FFFBF2;
+  border: 3px solid #1B3A2D;
+  border-radius: 20px;
+  box-shadow: 6px 6px 0px #1B3A2D;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:10px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.welcome { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.welcome em{ color:#C76B1A; font-style:normal; }
+.title-section { max-width:1150px; margin:0 auto 16px auto; }
+.title-section h1{ font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.title-section p{ font-size:13px; font-weight:700; color:#6B5A45; margin-top:4px; }
+.buscador { max-width:1150px; margin:0 auto 16px auto; display:flex; gap:10px; }
+.buscador input { flex:1; height:52px; border:3px solid #1B3A2D; border-radius:14px; padding:0 16px; font-size:16px; font-weight:700; background:#FFFBF2; outline:none; }
+.buscador input:focus { box-shadow:4px 4px 0px #1B3A2D; }
+.grid {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 18px;
+}
+.card {
+  background: #FFFBF2;
+  border: 3.5px solid #1B3A2D;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 8px 8px 0px #1B3A2D;
+  padding: 24px;
+  cursor: pointer;
+  transition: .12s;
+  text-decoration: none;
+  display: block;
+  position: relative;
+}
+.card:hover { transform: translate(-2px,-2px); box-shadow: 10px 10px 0px #1B3A2D; }
+.card:active { transform: translate(2px,2px); box-shadow: 4px 4px 0px #1B3A2D; }
+.card .topbar { position:absolute; top:0; left:0; right:0; height:10px; display:flex; } .topbar div{flex:1;}
+.c1{background:#C76B1A;} .c2{background:#1B3A2D;} .c3{background:#EAB308;}
+.card .icon { margin-top:12px; font-size:52px; }
+.card .name { margin-top:8px; font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.card .info { margin-top:8px; font-size:14px; font-weight:600; color:#6B5A45; line-height:1.4; }
+.card .btn {
+  margin-top:16px;
+  width:100%; height:52px;
+  border-radius:14px;
+  border:3px solid #1B3A2D;
+  background:#EAB308;
+  color:#1B3A2D;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:18px; font-weight:900;
+  text-transform:uppercase;
+  box-shadow:4px 4px 0px #1B3A2D;
+  display:flex; align-items:center; justify-content:center;
+}
+/* Modales jornada */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:99; align-items:center; justify-content:center; padding:20px; }
+.overlay.activo { display:flex; }
+.modal { background:#FFFBF2; border:3.5px solid #1B3A2D; border-radius:22px; box-shadow:8px 8px 0px #1B3A2D; padding:26px; width:100%; max-width:440px; text-align:center; }
+.modal h2 { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.modal p { margin-top:10px; font-size:15px; font-weight:600; color:#6B5A45; line-height:1.5; }
+.modal input { width:100%; height:52px; margin-top:16px; border:3px solid #1B3A2D; border-radius:14px; padding:0 14px; font-size:20px; font-weight:800; text-align:center; background:#fff; outline:none; }
+.btn-modal { width:100%; height:52px; margin-top:12px; border-radius:14px; border:3px solid #1B3A2D; font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:900; text-transform:uppercase; cursor:pointer; box-shadow:4px 4px 0px #1B3A2D; }
+.btn-verde { background:#1B3A2D; color:#FFFBF2; }
+.btn-amarillo { background:#EAB308; color:#1B3A2D; }
+.btn-blanco { background:#fff; color:#1B3A2D; }
+.btn-naranja { background:#C76B1A; color:#fff; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="logo"><b>SAVANNA</b> CAJERO</div>
+    <div class="welcome">Hola, <em>{{ usuario|default:"Cajero1" }}</em></div>
+  </div>
+  <a id="btn-cerrar" href="#" style="height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center;">Cerrar Sesión</a>
+</div>
+
+<div class="title-section">
+  <h1>Elige Punto de Venta</h1>
+  <p>Selecciona dónde vas a trabajar hoy • Sistema táctil 1920x1080</p>
+</div>
+
+<div class="buscador">
+  <input id="buscador" type="text" placeholder="🔍 Buscar punto de venta... Ej: peluches, heladería, tirolesa" value="{{ buscar }}">
+</div>
+
+<div class="grid" id="grid-puntos">
+  <!-- RESTAURANT - EL ÚNICO QUE SÍ VA A MESAS -->
+  <a href="/mesas/?punto=restaurant" class="card punto-card" data-punto="Restaurant" data-destino="/mesas/?punto=restaurant">
+    <div class="topbar"><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
+    <div class="icon">🍔</div>
+    <div class="name">Restaurant</div>
+    <div class="info">Zona picnic • 56 mesas A1-H7<br>Restaurant • Con mesas</div>
+    <div class="btn">Entrar a Restaurant →</div>
+  </a>
+
+  <!-- PELUCHES - KIOSKO, SIN MESAS, SU PROPIO HTML -->
+  <a href="/peluches/" class="card punto-card" data-punto="Peluches" data-destino="/peluches/">
+    <div class="topbar"><div class="c2"></div><div class="c3"></div><div class="c1"></div></div>
+    <div class="icon">🧸</div>
+    <div class="name">Punto Peluches</div>
+    <div class="info">Salida parque • Kiosko<br>Peluches + Entradas / Safari • Sin mesas</div>
+    <div class="btn">Entrar a Peluches →</div>
+  </a>
+
+  <!-- HELADERÍA - KIOSKO, SIN MESAS -->
+  <a href="/heladeria/" class="card punto-card" data-punto="Heladeria" data-destino="/heladeria/">
+    <div class="topbar"><div class="c3"></div><div class="c1"></div><div class="c2"></div></div>
+    <div class="icon">🍦</div>
+    <div class="name">Heladería</div>
+    <div class="info">Sector juegos • Kiosko<br>Helados + Entradas / Safari • Sin mesas</div>
+    <div class="btn">Entrar a Heladería →</div>
+  </a>
+
+  <a href="/tirolesa/" class="card punto-card" data-punto="Tirolesa" data-destino="/tirolesa/">
+    <div class="topbar"><div class="c1"></div><div class="c3"></div><div class="c2"></div></div>
+    <div class="icon">🎢</div>
+    <div class="name">Tirolesa</div>
+    <div class="info">Zona aventura • Kiosko<br>Entradas / Safari • Sin mesas</div>
+    <div class="btn">Entrar a Tirolesa →</div>
+  </a>
+</div>
+
+<!-- MODAL APERTURA -->
+<div id="modal-apertura" class="overlay">
+  <div class="modal">
+    <h2>¿Deseas comenzar jornada?</h2>
+    <p id="texto-apertura">Vas a entrar a <b>Restaurant</b>.<br>Ingresa el monto inicial de caja para empezar a vender.</p>
+    <input id="monto-inicial" type="number" min="0" value="0" placeholder="Monto inicial $">
+    <button class="btn-modal btn-verde" onclick="confirmarApertura()">✅ Sí, comenzar jornada</button>
+    <button class="btn-modal btn-blanco" onclick="cerrarModales()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CIERRE -->
+<div id="modal-cierre" class="overlay">
+  <div class="modal">
+    <h2>¿Deseas cerrar jornada?</h2>
+    <p id="texto-cierre">Tienes una jornada abierta.<br>¿Qué quieres hacer?</p>
+    <button class="btn-modal btn-naranja" onclick="cerrarJornadaYSalir()">🧾 Cerrar jornada y salir</button>
+    <button class="btn-modal btn-amarillo" onclick="salirSinCerrar()">🚪 Salir sin cerrar</button>
+    <button class="btn-modal btn-blanco" onclick="cerrarModales()">🛒 Seguir vendiendo</button>
+  </div>
+</div>
+
+<script>
+function getCookie(name){
+  let v=null; document.cookie.split(';').forEach(c=>{let t=c.trim(); if(t.startsWith(name+'=')) v=decodeURIComponent(t.substring(name.length+1));}); return v;
+}
+let destinoPendiente = '';
+let puntoPendiente = '';
+
+// Buscador - filtra las tarjetas sin recargar, ignora tildes
+document.getElementById('buscador').addEventListener('input', function(){
+  const q = this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  document.querySelectorAll('.punto-card').forEach(card=>{
+    const txt = card.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    card.style.display = txt.includes(q) ? '' : 'none';
+  });
+});
+
+function cerrarModales(){
+  document.getElementById('modal-apertura').classList.remove('activo');
+  document.getElementById('modal-cierre').classList.remove('activo');
+}
+
+// Entrar a un punto -> preguntar jornada si no está abierta
+document.querySelectorAll('.punto-card').forEach(card=>{
+  card.addEventListener('click', async function(e){
+    e.preventDefault();
+    puntoPendiente = this.dataset.punto;
+    destinoPendiente = this.dataset.destino;
+    try{
+      const r = await fetch('/api/jornada-abierta/');
+      const d = await r.json();
+      if(d.abierta){
+        // Ya tiene jornada abierta, entra directo sin preguntar de nuevo
+        window.location.href = destinoPendiente;
+        return;
+      }
+    }catch(err){}
+    document.getElementById('texto-apertura').innerHTML = 'Vas a entrar a <b>'+puntoPendiente+'</b>.<br>Ingresa el monto inicial de caja para empezar a vender.';
+    document.getElementById('monto-inicial').value = 0;
+    document.getElementById('modal-apertura').classList.add('activo');
+    setTimeout(()=>document.getElementById('monto-inicial').focus(), 100);
+  });
+});
+
+async function confirmarApertura(){
+  const monto = parseInt(document.getElementById('monto-inicial').value || 0);
+  try{
+    await fetch('/api/apertura-jornada/', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({punto_venta: puntoPendiente, punto: puntoPendiente, monto_inicial: monto})
+    });
+  }catch(e){}
+  cerrarModales();
+  window.location.href = destinoPendiente;
+}
+
+// Cerrar sesión -> preguntar cierre si hay jornada abierta
+document.getElementById('btn-cerrar').addEventListener('click', async function(e){
+  e.preventDefault();
+  try{
+    const r = await fetch('/api/jornada-abierta/');
+    const d = await r.json();
+    if(!d.abierta){
+      window.location.href = '/logout/';
+      return;
+    }
+    document.getElementById('texto-cierre').innerHTML = 'Tienes una jornada abierta en <b>'+(d.punto_venta || '')+'</b>.<br>¿Qué quieres hacer?';
+    document.getElementById('modal-cierre').classList.add('activo');
+  }catch(err){
+    window.location.href = '/logout/';
+  }
+});
+
+async function cerrarJornadaYSalir(){
+  try{
+    await fetch('/api/cierre-jornada/', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({})
+    });
+  }catch(e){}
+  window.location.href = '/logout/';
+}
+function salirSinCerrar(){
+  window.location.href = '/logout/';
+}
+</script>
+
+</body>
+</html>

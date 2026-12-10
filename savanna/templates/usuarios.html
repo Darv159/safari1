@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usuarios - Savanna Admin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+  body{background:#F5EFE6;background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px);background-size:24px 24px;padding:16px}
+  header{max-width:1150px;margin:0 auto 16px auto;background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:6px 6px 0 #1B3A2D;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  header h1{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  header a{color:#1B3A2D;font-weight:900;text-decoration:none;font-size:13px}
+  .wrap{max-width:1150px;margin:0 auto}
+  .toolbar{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar input{height:44px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 12px;font-weight:700;font-size:13px;background:white;flex:1;min-width:180px}
+  .btn{height:44px;padding:0 18px;border-radius:12px;border:3px solid #1B3A2D;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #1B3A2D;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn.crear{background:#EAB308;color:#1B3A2D}
+  .btn.editar{background:#FFFBF2;color:#1B3A2D;height:36px;padding:0 12px;font-size:12px;box-shadow:2px 2px 0 #1B3A2D}
+  .btn.borrar{background:#C0392B;color:white;height:36px;padding:0 12px;font-size:12px;box-shadow:2px 2px 0 #1B3A2D}
+  .card{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:6px 6px 0 #1B3A2D;overflow:hidden;margin-top:14px}
+  table{width:100%;border-collapse:collapse}
+  th{background:#1B3A2D;color:white;font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:12px;text-align:left}
+  td{padding:12px;border-bottom:1px solid #eee;font-size:13px;font-weight:600;color:#1B3A2D;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .badge{font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:2px solid #1B3A2D}
+  .badge.ADMIN{background:#1B3A2D;color:white}
+  .badge.CAJERO{background:#EAB308;color:#1B3A2D}
+  .badge.MESERO{background:#C76B1A;color:white}
+  .badge.COCINA{background:#FFFBF2;color:#1B3A2D}
+  .badge.activo{background:#1AB37A;color:white;border-color:#1AB37A}
+  .badge.inactivo{background:#E5DDD0;color:#6B5A45}
+  .avatar{width:38px;height:38px;border-radius:50%;background:#EAB308;border:2.5px solid #1B3A2D;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+  .acciones{display:flex;gap:6px;flex-wrap:wrap}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .modal-box{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:8px 8px 0 #1B3A2D;width:100%;max-width:480px;padding:20px}
+  .modal-box h2{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;text-transform:uppercase;color:#1B3A2D;margin-bottom:12px}
+  .field{margin-bottom:10px}
+  .field label{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#6B5A45;display:block;margin-bottom:4px}
+  .field input,.field select{width:100%;height:44px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 12px;font-weight:700;font-size:13px;background:white}
+  .field input.error{border-color:#C0392B;box-shadow:0 0 0 2px #FFD1D1}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal-actions{display:flex;gap:10px;margin-top:14px}
+  .modal-actions .btn{flex:1}
+  .btn.cancelar{background:#FFFBF2;color:#1B3A2D}
+  .btn.guardar{background:#1B3A2D;color:white}
+  .vacio{text-align:center;padding:30px;color:#888;font-weight:700}
+  .aviso-rol{display:none;background:#FFF3C4;border:2.5px solid #EAB308;border-radius:12px;padding:10px;font-size:12px;font-weight:800;color:#1B3A2D;margin-bottom:10px}
+  .error-msg{display:none;color:#C0392B;font-size:11px;font-weight:800;margin-top:4px}
+  .hint{font-size:11px;color:#8A7E6E;font-weight:700;margin-top:4px}
+  .error-general{display:none;background:#FFD1D1;border:2.5px solid #C0392B;border-radius:12px;padding:10px;font-size:12px;font-weight:800;color:#7A1A1A;margin-bottom:10px}
+  .mensajes{margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+  .msg{padding:12px 14px;border-radius:12px;border:3px solid #1B3A2D;font-size:13px;font-weight:800;box-shadow:3px 3px 0 #1B3A2D;background:#FFFBF2;color:#1B3A2D}
+  .msg.success{background:#D8F5E3;border-color:#1B3A2D;color:#1B3A2D}
+  .msg.error{background:#FFD1D1;border-color:#C0392B;color:#7A1A1A}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div style="font-size:11px;font-weight:900;letter-spacing:.18em;">SAVANNA • GESTIÓN</div>
+    <h1>👥 Usuarios</h1>
+    <div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#8A7E6E;">ADMIN • CREAR / VER / EDITAR / BORRAR • SafariBD</div>
+  </div>
+  <div><a href="/admin-dashboard/">← Volver Admin</a> | <a href="/login/">Cerrar Sesión</a></div>
+</header>
+
+<div class="wrap">
+  {% if messages %}
+  <div class="mensajes" id="mensajesUsuarios">
+    {% for message in messages %}
+    <div class="msg {{ message.tags }}">✅ {{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="toolbar">
+    <input type="text" id="buscar" placeholder="🔍 Buscar por usuario, rol, punto, estado... ej: cajero1, CAJERO, Restaurant, Activo">
+    <button class="btn crear" onclick="abrirCrear()">+ Nuevo Usuario</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Usuario</th><th>Rol</th><th>Punto de Venta</th><th>Estado</th><th>Creado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody id="tablaUsuarios">
+        {% for u in usuarios %}
+        <tr data-nombre="{{ u.username|lower }}" data-rol="{{ u.rol }}">
+          <td><div style="display:flex;gap:10px;align-items:center;"><div class="avatar">{{ u.username|first|upper }}</div><b>@{{ u.username }}</b></div></td>
+          <td><span class="badge {{ u.rol }}">{{ u.rol }}</span></td>
+          <td>{% if u.punto_venta %}{{ u.punto_venta.nombre }}{% else %}Sin punto{% endif %}</td>
+          <td>{% if u.activo %}<span class="badge activo">Activo</span>{% else %}<span class="badge inactivo">Inactivo</span>{% endif %}</td>
+          <td>{{ u.creado|date:"d/m/Y" }}</td>
+          <td>
+            <div class="acciones">
+              <button class="btn editar" onclick="abrirEditar({{ u.id }}, '{{ u.username|escapejs }}', '{{ u.rol }}', {{ u.activo|yesno:'true,false' }}, '{{ u.punto_venta_id|default:'' }}')">✎ Editar</button>
+              <button class="btn borrar" onclick="borrarUsuario({{ u.id }}, '{{ u.username|escapejs }}')">🗑 Borrar</button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="vacio">No hay usuarios todavía. Apreta + Nuevo Usuario pa' crear el primero.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="text-align:center;margin-top:14px;font-size:10px;font-weight:700;letter-spacing:.14em;color:#9A8B79;">SAVANNA POS • GESTIÓN DE USUARIOS • LOS CAMBIOS SE GUARDAN EN SafariBD</p>
+</div>
+
+<div class="modal" id="modalUsuario">
+  <div class="modal-box">
+    <h2 id="modalTitulo">+ Nuevo Usuario</h2>
+    <form id="formUsuario" method="POST" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="usuario_id" id="usuario_id">
+      <div id="errorGeneral" class="error-general"></div>
+      <div class="row">
+        <div class="field">
+          <label>Usuario (login) / Nombre</label>
+          <input type="text" name="username" id="f_username" placeholder="Ej: cajero1" minlength="4" maxlength="20" required>
+          <div class="hint">Mínimo 4, máximo 20, sin espacios. Solo letras, números, _ y .</div>
+          <div id="err_username" class="error-msg"></div>
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <input type="password" name="password" id="f_password" placeholder="Ej: 1234abc" minlength="6" maxlength="20">
+          <div class="hint" id="hintPassword">Mínimo 6, máximo 20, sin espacios. Debe tener 1 letra y 1 número.</div>
+          <div id="err_password" class="error-msg"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Rol</label>
+          <select name="rol" id="f_rol" required>
+            <option value="CAJERO">CAJERO - Puntos de venta</option>
+            <option value="MESERO">MESERO - Restaurant / Mesas</option>
+            <option value="COCINA">COCINA - Cocina</option>
+            <option value="ADMIN">ADMIN - Todo el sistema</option>
+          </select>
+        </div>
+        <div class="field"><label>Punto de Venta</label>
+          <select name="punto_venta" id="f_punto">
+            <option value="">Sin punto / Todos</option>
+            {% for p in puntos %}
+            <option value="{{ p.id }}">{{ p.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div id="avisoRol" class="aviso-rol">⚠ Estás cambiando el ROL. Estos cambios pueden ser perjudiciales y dificultar los logins. Si cambias a @<span id="avisoUser"></span> de rol, puede que ya no entre donde entraba antes.</div>
+      <div class="field"><label>Estado</label>
+        <select name="activo" id="f_activo"><option value="1">Activo - Puede entrar</option><option value="0">Inactivo - Bloqueado</option></select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn cancelar" onclick="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn guardar">💾 Guardar Usuario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let rolOriginal = '';
+let usuarioEditando = '';
+let esCrear = true;
+
+document.getElementById('buscar').addEventListener('input', filtrar);
+function filtrar(){
+  let q = document.getElementById('buscar').value.toLowerCase().trim();
+  document.querySelectorAll('#tablaUsuarios tr').forEach(tr=>{
+    if(!tr.dataset.nombre) return;
+    let texto = tr.innerText.toLowerCase();
+    tr.style.display = (!q || texto.includes(q)) ? '' : 'none';
+  });
+}
+function limpiarErrores(){
+  document.getElementById('errorGeneral').style.display = 'none';
+  document.getElementById('err_username').style.display = 'none';
+  document.getElementById('err_password').style.display = 'none';
+  document.getElementById('f_username').classList.remove('error');
+  document.getElementById('f_password').classList.remove('error');
+}
+function mostrarError(campo, msg){
+  let el = document.getElementById('err_' + campo);
+  el.textContent = msg; el.style.display = 'block';
+  document.getElementById('f_' + campo).classList.add('error');
+}
+function abrirCrear(){
+  esCrear = true; rolOriginal = ''; usuarioEditando = '';
+  document.getElementById('avisoRol').style.display = 'none';
+  limpiarErrores();
+  document.getElementById('modalTitulo').textContent = '+ Nuevo Usuario';
+  document.getElementById('formUsuario').action = '/usuarios/crear/';
+  document.getElementById('usuario_id').value = '';
+  document.getElementById('f_username').value = '';
+  document.getElementById('f_password').value = '';
+  document.getElementById('f_password').required = true;
+  document.getElementById('f_password').placeholder = 'Ej: 1234abc';
+  document.getElementById('hintPassword').textContent = 'Mínimo 6, máximo 20, sin espacios. Debe tener 1 letra y 1 número.';
+  document.getElementById('f_rol').value = 'CAJERO';
+  document.getElementById('f_punto').value = '';
+  document.getElementById('f_activo').value = '1';
+  document.getElementById('modalUsuario').classList.add('open');
+}
+function abrirEditar(id, username, rol, activo, punto_id){
+  esCrear = false; rolOriginal = rol; usuarioEditando = username;
+  document.getElementById('avisoRol').style.display = 'none';
+  limpiarErrores();
+  document.getElementById('modalTitulo').textContent = '✎ Editar @' + username;
+  document.getElementById('formUsuario').action = '/usuarios/editar/' + id + '/';
+  document.getElementById('usuario_id').value = id;
+  document.getElementById('f_username').value = username;
+  document.getElementById('f_password').value = '';
+  document.getElementById('f_password').required = false;
+  document.getElementById('f_password').placeholder = 'Vacío = no cambiar clave';
+  document.getElementById('hintPassword').textContent = 'Vacío = no cambiar clave. Si escribes una, mínimo 6, con 1 letra y 1 número.';
+  document.getElementById('f_rol').value = rol;
+  document.getElementById('f_punto').value = punto_id || '';
+  document.getElementById('f_activo').value = activo ? '1' : '0';
+  document.getElementById('modalUsuario').classList.add('open');
+}
+function cerrarModal(){ document.getElementById('modalUsuario').classList.remove('open'); }
+document.getElementById('modalUsuario').addEventListener('click', e=>{ if(e.target.id==='modalUsuario') cerrarModal(); });
+
+document.getElementById('f_rol').addEventListener('change', function(){
+  if(rolOriginal && this.value !== rolOriginal){
+    document.getElementById('avisoUser').textContent = usuarioEditando;
+    document.getElementById('avisoRol').style.display = 'block';
+  } else {
+    document.getElementById('avisoRol').style.display = 'none';
+  }
+});
+
+// === VALIDACIONES CONVENCIONALES ===
+function validarFormulario(){
+  limpiarErrores();
+  let username = document.getElementById('f_username').value.trim();
+  let password = document.getElementById('f_password').value;
+  let valido = true;
+
+  // --- USUARIO ---
+  if(!username){
+    mostrarError('username', '❌ El usuario es obligatorio.'); valido = false;
+  } else if(username.length < 4){
+    mostrarError('username', '❌ El usuario debe tener mínimo 4 caracteres.'); valido = false;
+  } else if(username.length > 20){
+    mostrarError('username', '❌ El usuario no puede tener más de 20 caracteres.'); valido = false;
+  } else if(/\s/.test(username)){
+    mostrarError('username', '❌ El usuario no puede tener espacios.'); valido = false;
+  } else if(!/^[a-zA-Z0-9_.]+$/.test(username)){
+    mostrarError('username', '❌ Solo se permiten letras, números, _ y .'); valido = false;
+  }
+
+  // --- CONTRASEÑA ---
+  // En crear es obligatoria, en editar es opcional (vacío = no cambiar)
+  if(esCrear && !password){
+    mostrarError('password', '❌ La contraseña es obligatoria.'); valido = false;
+  } else if(password){
+    if(password.length < 6){
+      mostrarError('password', '❌ La contraseña debe tener mínimo 6 caracteres.'); valido = false;
+    } else if(password.length > 20){
+      mostrarError('password', '❌ La contraseña no puede tener más de 20 caracteres.'); valido = false;
+    } else if(/\s/.test(password)){
+      mostrarError('password', '❌ La contraseña no puede tener espacios.'); valido = false;
+    } else if(!/[a-zA-Z]/.test(password)){
+      mostrarError('password', '❌ La contraseña debe tener al menos 1 letra.'); valido = false;
+    } else if(!/[0-9]/.test(password)){
+      mostrarError('password', '❌ La contraseña debe tener al menos 1 número.'); valido = false;
+    }
+  }
+
+  return valido;
+}
+
+document.getElementById('formUsuario').addEventListener('submit', function(e){
+  if(!validarFormulario()){ e.preventDefault(); return false; }
+  let nuevoRol = document.getElementById('f_rol').value;
+  if(rolOriginal && nuevoRol !== rolOriginal){
+    let ok = confirm(
+      '¿Estás seguro?\n\n' +
+      'Vas a cambiar a @' + usuarioEditando + ' de ' + rolOriginal + ' a ' + nuevoRol + '.\n\n' +
+      '⚠ Estos cambios pueden ser perjudiciales y dificultar los logins.\n' +
+      'Puede que ya no entre a la misma pantalla que antes.\n\n' +
+      '¿Seguro que quieres cambiarle el rol?'
+    );
+    if(!ok){ e.preventDefault(); return false; }
+  }
+});
+
+function borrarUsuario(id, username){
+  let ok = confirm(
+    '¿Estás seguro de eliminar a @' + username + '?\n\n' +
+    '⚠ Esta acción no se puede deshacer.\n' +
+    'No va a poder entrar más al sistema.\n\n' +
+    '¿Seguro que quieres eliminarlo?'
+  );
+  if(!ok) return;
+  let f = document.createElement('form');
+  f.method = 'POST'; f.action = '/usuarios/borrar/' + id + '/';
+  let c = document.createElement('input'); c.type='hidden'; c.name='csrfmiddlewaretoken'; c.value=document.querySelector('[name=csrfmiddlewaretoken]').value;
+  f.appendChild(c); document.body.appendChild(f); f.submit();
+}
+
+setTimeout(function(){
+  var m = document.getElementById('mensajesUsuarios');
+  if(m){ m.style.display = 'none'; }
+}, 5000);
+</script>
+</body>
+</html>

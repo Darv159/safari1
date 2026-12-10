@@ -1,0 +1,316 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Savanna - Iniciar Sesión</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  min-height: 100vh;
+  background: #F5EFE6;
+  background-image: radial-gradient(#E8DCC8 1.6px, transparent 1.6px);
+  background-size: 24px 24px;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.layout {
+  width: 100%;
+  max-width: 1080px;
+  min-height: 640px;
+  display: flex;
+  background: #FFFBF2;
+  border: 3.5px solid #1B3A2D;
+  border-radius: 22px;
+  box-shadow: 8px 8px 0px #1B3A2D;
+  overflow: hidden;
+}
+.hero {
+  flex: 1.15;
+  position: relative;
+  overflow: hidden;
+  background: #1B3A2D;
+  min-height: 640px;
+}
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(27,58,45,.05) 40%, rgba(27,58,45,.78) 100%);
+}
+.logo-esquina {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  width: 74px;
+  height: 74px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #FFFBF2;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  background: #fff;
+}
+.badge-top {
+  position: absolute;
+  top: 24px;
+  right: 18px;
+  z-index: 2;
+  background: rgba(255,251,242,.95);
+  color: #1B3A2D;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 2px solid #1B3A2D;
+}
+.hero-text {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 26px;
+  z-index: 2;
+  color: #fff;
+}
+.hero-text .kicker {
+  display: inline-block;
+  background: #EAB308;
+  color: #1B3A2D;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  letter-spacing: .14em;
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.hero-text h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 52px;
+  line-height: .95;
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow: 0 3px 12px rgba(0,0,0,.5);
+}
+.hero-text h2 em { color: #EAB308; font-style: normal; }
+.hero-text p { margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.5; opacity: .95; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.login-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 26px;
+  position: relative;
+}
+.topbar { height: 10px; display: flex; position: absolute; top: 0; left: 0; right: 0; }
+.topbar div { flex: 1; }
+.c1 { background: #C76B1A; } .c2 { background: #1B3A2D; } .c3 { background: #EAB308; }
+.content { width: 100%; max-width: 380px; text-align: center; padding-top: 10px; }
+.logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: #1B3A2D; }
+.logo b { background: #1B3A2D; color: #FFFBF2; padding: 4px 10px; border-radius: 999px; font-size: 11px; }
+h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 900; text-transform: uppercase; color: #1B3A2D; margin-top: 12px; }
+h1 em { color: #C76B1A; font-style: normal; }
+.sub { font-size: 13px; font-weight: 700; color: #6B5A45; margin-top: 6px; line-height: 1.5; }
+label { display: block; text-align: left; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #1B3A2D; margin: 18px 0 8px 0; }
+input[type="text"], input[type="password"] { width: 100%; height: 52px; border: 3px solid #1B3A2D; border-radius: 14px; padding: 0 14px; font-size: 16px; font-weight: 700; background: #fff; outline: none; }
+input:focus { box-shadow: 4px 4px 0px #EAB308; }
+.btn { width: 100%; height: 54px; margin-top: 20px; border-radius: 14px; border: 3px solid #1B3A2D; background: #1B3A2D; color: #FFFBF2; font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 900; text-transform: uppercase; cursor: pointer; box-shadow: 4px 4px 0px #1B3A2D; }
+.btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0px #1B3A2D; }
+.error { margin-top: 14px; background: #FFE8E8; border: 2.5px solid #C0392B; color: #922B21; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; }
+.mostrar { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 700; color: #6B5A45; cursor: pointer; }
+.mostrar input { width: 18px; height: 18px; accent-color: #1B3A2D; }
+.footer { margin-top: 16px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9A7E6E; }
+.modal-mensaje { display:none; position:fixed; inset:0; background:rgba(27,58,45,.85); z-index:1200; align-items:center; justify-content:center; padding:16px; }
+.modal-mensaje.open { display:flex; }
+.card-mensaje { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0 #EAB308; width:100%; max-width:560px; padding:28px; text-align:center; }
+.card-mensaje h2 { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.card-mensaje .datos { background:#FFF3CD; border:2.5px dashed #EAB308; border-radius:14px; padding:16px; margin:16px 0; text-align:left; font-size:16px; font-weight:700; line-height:1.8; color:#1B3A2D; }
+.btn-mfa { width:100%; height:54px; border-radius:14px; border:3px solid #1B3A2D; font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:900; cursor:pointer; margin-top:12px; text-transform:uppercase; }
+.btn-verificar { background:#1B3A2D; color:white; box-shadow:4px 4px 0 #EAB308; }
+.btn-volver-login { background:white; color:#666; }
+@media (max-width: 850px) {
+  .layout { flex-direction: column; min-height: auto; }
+  .hero { min-height: 260px; }
+  .hero-text h2 { font-size: 38px; }
+  .hero-text p { display: none; }
+  .logo-esquina { width: 58px; height: 58px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="hero">
+    <img class="hero-img" src="{% static 'img/productos/leon.jpg' %}" alt="León Parque Safari">
+    <img class="logo-esquina" src="{% static 'img/productos/logo.jpg' %}" alt="Logo Savanna">
+    <div class="badge-top">Parque Safari</div>
+    <div class="hero-text">
+      <span class="kicker">Bienvenido a Savanna</span>
+      <h2>El rey<br>de la <em>sabana</em><br>te recibe</h2>
+      <p>Parque Safari • Restaurant • Heladería • Peluches • Tirolesa<br>Sistema POS para caja, meseros y cocina.</p>
+    </div>
+  </div>
+  <div class="login-wrap">
+    <div class="topbar"><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
+    <div class="content">
+      <div class="logo"><b>SAVANNA</b> PARQUE SAFARI</div>
+      <h1>Iniciar <em>Sesión</em></h1>
+      <p class="sub">Ingresa tu usuario y contraseña.<br>Tu rol lo asigna el administrador, no lo eliges tú.</p>
+      {% if error %}
+      <div class="error">⚠ {{ error }}</div>
+      {% endif %}
+      <div id="msgLogout" style="display:none; margin-top:14px; background:#E8F8E8; border:2.5px solid #1B3A2D; color:#1B3A2D; padding:12px; border-radius:12px; font-size:13px; font-weight:800;">✅ Sesión cerrada correctamente. Puedes ingresar con otra cuenta.</div>
+      <div id="msgExpirada" style="display:none; margin-top:14px; background:#FFF3CD; border:2.5px solid #EAB308; color:#1B3A2D; padding:12px; border-radius:12px; font-size:13px; font-weight:800;">⏰ Sesión cerrada por inactividad. Vuelve a ingresar.</div>
+      <form method="POST" action="/login/" id="formLogin">
+        {% csrf_token %}
+        <label for="username">Usuario</label>
+        <input id="username" type="text" name="username" placeholder="Ej: cajero1" autocomplete="username" required autofocus>
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" name="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+        <label class="mostrar"><input type="checkbox" onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'"> Mostrar contraseña</label>
+        <button class="btn" type="submit">Entrar →</button>
+      </form>
+      <div class="footer">Savanna POS • SafariBD • Touch 1920x1080</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mensaje" id="modalMensajeLogin">
+  <div class="card-mensaje">
+    <div style="font-size:56px;">🔒</div>
+    <h2>No puedes ingresar si ya iniciaste sesión</h2>
+    <div class="datos" id="datosSesion">👤 Sesión activa como: <b>ADMIN</b><br>📍 Panel: <b>Administrador</b><br><br>Ya tienes una sesión abierta como administrador. Para ingresar con otra cuenta, primero cierra sesión.</div>
+    <p style="font-size:16px;font-weight:600;color:#444;line-height:1.6;">Si llegaste acá por el botón atrás / historial, no te deja reingresar al login. Tu flujo es Login → MFA → Dashboard.</p>
+    <button class="btn-mfa btn-verificar" onclick="volverAlMFA()">⬅ Volver al MFA / Dashboard</button>
+    <button class="btn-mfa btn-volver-login" onclick="cerrarSesionDesdeLogin()">Cerrar sesión y salir</button>
+  </div>
+</div>
+
+<script>
+var paramsURL = new URLSearchParams(window.location.search);
+var esLogout = paramsURL.get('logout') === '1';
+var esExpired = paramsURL.get('expired') === '1';
+
+function limpiarMarcasSesion(){
+  try{ sessionStorage.clear(); }catch(e){}
+  try{
+    localStorage.removeItem('savanna_admin_activo');
+    localStorage.removeItem('savanna_mostrar_mensaje_login');
+    localStorage.removeItem('savanna_mfa_pendiente');
+  }catch(e){}
+}
+
+if(esLogout || esExpired){
+  limpiarMarcasSesion();
+}
+
+let mensajeYaMostrado = false;
+function mostrarMensajeSesionActiva(textoExtra){
+  if(mensajeYaMostrado) return;
+  mensajeYaMostrado = true;
+  if(textoExtra){
+    let d = document.getElementById('datosSesion');
+    if(d) d.innerHTML = textoExtra;
+  }
+  document.getElementById('modalMensajeLogin').classList.add('open');
+  let u = document.getElementById('username');
+  let p = document.getElementById('password');
+  if(u) u.disabled = true;
+  if(p) p.disabled = true;
+}
+
+function volverAlMFA(){
+  location.href = '/mfa/';
+}
+function volverAlDashboard(){ volverAlMFA(); }
+
+function cerrarSesionDesdeLogin(){
+  limpiarMarcasSesion();
+  location.href = '/logout/';
+}
+
+async function verificarSesionBackend(){
+  if(esLogout || esExpired) return;
+  try{
+    let rMFA = await fetch('/mfa/', {method:'GET', headers:{'Cache-Control':'no-cache'}, credentials:'same-origin'});
+    let urlMFA = rMFA.url || '';
+    if(urlMFA.indexOf('/puntos-venta/') !== -1 || urlMFA.indexOf('/mesero/') !== -1 || urlMFA.indexOf('/cocina/') !== -1){
+      location.href = urlMFA;
+      return;
+    }
+    if(urlMFA.indexOf('/login/') === -1 && rMFA.status === 200){
+      if(urlMFA.indexOf('/admin-dashboard/') !== -1){
+        mostrarMensajeSesionActiva('👤 Sesión activa como: <b>ADMIN</b><br>📍 Panel: <b>Administrador</b><br><br>Ya pasaste el MFA. Para ingresar con otra cuenta, primero cierra sesión.');
+      } else {
+        mostrarMensajeSesionActiva('👤 Sesión activa como: <b>ADMIN</b><br>📍 Estás en: <b>Verificación MFA</b><br><br>Ya iniciaste sesión, te falta verificar el código MFA. No puedes volver al login.');
+      }
+      return;
+    }
+  }catch(e){}
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  if(esExpired){
+    let modal = document.getElementById('modalMensajeLogin');
+    if(modal) modal.classList.remove('open');
+    let m = document.getElementById('msgExpirada');
+    if(m) m.style.display = 'block';
+    let ml = document.getElementById('msgLogout');
+    if(ml) ml.style.display = 'none';
+    let u = document.getElementById('username');
+    let p = document.getElementById('password');
+    if(u) u.disabled = false;
+    if(p) p.disabled = false;
+    return;
+  }
+  if(esLogout){
+    let modal = document.getElementById('modalMensajeLogin');
+    if(modal) modal.classList.remove('open');
+    let m = document.getElementById('msgLogout');
+    if(m) m.style.display = 'block';
+    let me = document.getElementById('msgExpirada');
+    if(me) me.style.display = 'none';
+    let u = document.getElementById('username');
+    let p = document.getElementById('password');
+    if(u) u.disabled = false;
+    if(p) p.disabled = false;
+    return;
+  }
+  verificarSesionBackend();
+  let form = document.getElementById('formLogin');
+  if(form){
+    form.addEventListener('submit', function(e){
+      if(mensajeYaMostrado){
+        e.preventDefault();
+        mostrarMensajeSesionActiva();
+      }
+    });
+  }
+});
+
+window.addEventListener('pageshow', function(e){
+  if(esLogout || esExpired) return;
+  if(e.persisted){
+    verificarSesionBackend();
+  }
+});
+</script>
+</body>
+</html>

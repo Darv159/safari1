@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acceso Denegado - Parque Safari</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1a1a1a; color: #fff; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #242424; border: 1px solid #3a3a3a; border-radius: 16px; padding: 40px 32px; max-width: 520px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .icono { font-size: 64px; margin-bottom: 16px; }
+  h1 { font-size: 28px; color: #ff5252; margin-bottom: 12px; }
+  .mensaje { font-size: 16px; color: #ddd; line-height: 1.5; margin-bottom: 20px; }
+  .datos { background: #1a1a1a; border-radius: 10px; padding: 14px; text-align: left; font-size: 14px; color: #bbb; margin-bottom: 24px; line-height: 1.8; }
+  .datos b { color: #fff; }
+  .botones { display: flex; flex-direction: column; gap: 12px; }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; border: none; }
+  .btn-volver { background: #f5a623; color: #1a1a1a; }
+  .btn-volver:hover { background: #ffbd3a; }
+  .btn-destino { background: #2e7d32; color: #fff; }
+  .btn-destino:hover { background: #388e3c; }
+  .btn-salir { background: transparent; color: #aaa; border: 1px solid #444; }
+  .btn-salir:hover { color: #fff; border-color: #777; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icono">🚫</div>
+    <h1>Acceso Denegado</h1>
+    <p class="mensaje">{{ mensaje }}</p>
+
+    <div class="datos">
+      <div><b>Usuario:</b> {{ usuario }}</div>
+      <div><b>Rol:</b> {{ rol }}</div>
+      <div><b>Página que intentaste abrir:</b> {{ pagina }}</div>
+    </div>
+
+    <div class="botones">
+     
+      <button class="btn btn-volver" onclick="history.back()">← Volver atrás</button>
+
+      <a class="btn btn-destino" href="{{ destino }}">Ir a {{ destino_texto }}</a>
+
+      <a class="btn btn-salir" href="/logout/">Cerrar sesión</a>
+    </div>
+  </div>
+</body>
+</html>

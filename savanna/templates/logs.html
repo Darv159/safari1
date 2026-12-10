@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Logs de Usuarios</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  min-height: 100vh;
+  background: #F5EFE6;
+  background-image: radial-gradient(#E8DCC8 1.6px, transparent 1.6px);
+  background-size: 24px 24px;
+  font-family: 'Inter', sans-serif;
+  padding: 20px;
+}
+.header {
+  max-width: 1150px;
+  margin: 0 auto 16px auto;
+  background: #FFFBF2;
+  border: 3px solid #1B3A2D;
+  border-radius: 20px;
+  box-shadow: 6px 6px 0px #1B3A2D;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:10px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.title { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.title em{ color:#C76B1A; font-style:normal; }
+.sub { font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#8A7E6E; }
+.table-wrap {
+  max-width: 1150px;
+  margin: 0 auto;
+  background: #FFFBF2;
+  border: 3px solid #1B3A2D;
+  border-radius: 20px;
+  box-shadow: 6px 6px 0px #1B3A2D;
+  overflow: hidden;
+}
+.topbar { height:10px; display:flex; } .topbar div{flex:1;} .c1{background:#C76B1A;} .c2{background:#1B3A2D;} .c3{background:#EAB308;}
+.content { padding: 18px 20px; }
+.buscar-box { display:flex; gap:8px; margin-bottom:14px; }
+.buscar-box input { flex:1; height:44px; border:2.5px solid #1B3A2D; border-radius:12px; padding:0 12px; font-weight:700; font-size:13px; background:white; outline:none; }
+.buscar-box input:focus { box-shadow:3px 3px 0px #EAB308; }
+.buscar-box button { height:44px; padding:0 18px; border:3px solid #1B3A2D; border-radius:12px; background:#EAB308; font-weight:900; cursor:pointer; font-size:13px; }
+.btn-limpiar { height:44px; padding:0 14px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-weight:900; text-decoration:none; display:flex; align-items:center; font-size:13px; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#1B3A2D; padding:10px 12px; border-bottom:3px solid #1B3A2D; background:#F5EFE6; }
+td { padding:12px; font-size:13px; font-weight:600; color:#3D4F3D; border-bottom:2px solid #E8DCC8; }
+td:first-child { font-weight:800; color:#1B3A2D; }
+.badge { display:inline-flex; padding:3px 8px; border-radius:999px; font-size:10px; font-weight:900; text-transform:uppercase; border:2px solid #1B3A2D; }
+.badge.login { background:#1AB37A; color:white; }
+.badge.cambio { background:#EAB308; color:#1B3A2D; }
+.badge.cierre { background:#C0392B; color:white; border-color:#C0392B; }
+.badge.apertura { background:#1B3A2D; color:white; }
+.badge-punto { background:#FFF3C4; color:#1B3A2D; border-color:#EAB308; }
+.badge-rol { background:#FFFBF2; color:#1B3A2D; }
+.paginacion { max-width:1150px; margin:14px auto 0 auto; display:flex; justify-content:center; gap:8px; align-items:center; }
+.paginacion a, .paginacion span { padding:10px 16px; border:2.5px solid #1B3A2D; border-radius:12px; background:#FFFBF2; font-weight:900; font-size:13px; text-decoration:none; color:#1B3A2D; }
+.paginacion .actual { background:#1B3A2D; color:#fff; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="logo"><b>SAVANNA</b> LOGS</div>
+    <div class="title">Logs de <em>Usuarios</em></div>
+    <div class="sub">Auditoría • Qué hizo cada cajero y mesero • {{ usuario|default:"ADMIN" }}</div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="/admin-dashboard/" style="height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center;">← Volver</a>
+    <a href="/logout/" style="height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#1B3A2D; color:white; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center;">Cerrar Sesión</a>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <div class="topbar"><div class="c1"></div><div class="c2"></div><div class="c3"></div><div class="c2"></div><div class="c1"></div><div class="c3"></div></div>
+  <div class="content">
+    <form class="buscar-box" method="GET" action="/logs/">
+      <input type="text" name="buscar" placeholder="buscar por fecha, usuario, acción, detalle, punto... ej: cocina1, Mesa A2, TOMO_PEDIDO, Restaurant, 20/11" value="{{ buscar|default:'' }}">
+      <button type="submit">🔍 Buscar</button>
+      {% if buscar %}<a class="btn-limpiar" href="/logs/">✕ Limpiar</a>{% endif %}
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha / Hora</th>
+          <th>Usuario</th>
+          <th>Rol</th>
+          <th>Acción</th>
+          <th>Detalle</th>
+          <th>Punto Venta</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.fecha|date:"d/m H:i" }}</td>
+          <td><b>{{ log.usuario }}</b></td>
+          <td><span class="badge badge-rol">{{ log.rol|default:"—" }}</span></td>
+          <td>
+            {% if log.accion == 'TOMO_PEDIDO' %}<span class="badge" style="background:#FFFBF2;">🍳 TOMÓ PEDIDO</span>
+            {% elif log.accion == 'TERMINO_PEDIDO' %}<span class="badge login">✅ TERMINÓ PEDIDO</span>
+            {% elif log.accion == 'CREAR_VENTA' %}<span class="badge login">CREAR VENTA</span>
+            {% elif log.accion == 'COBRAR_MESA' %}<span class="badge login">COBRAR MESA</span>
+            {% elif log.accion == 'LOGIN' %}<span class="badge login">LOGIN</span>
+            {% elif log.accion == 'CAMBIO_PRECIO' %}<span class="badge cambio">💲 CAMBIO PRECIO</span>
+            {% elif log.accion == 'CIERRE_JORNADA' %}<span class="badge cierre">🔒 CIERRE JORNADA</span>
+            {% elif log.accion == 'APERTURA_JORNADA' %}<span class="badge apertura">🔓 APERTURA JORNADA</span>
+            {% else %}<span class="badge login">{{ log.accion }}</span>{% endif %}
+          </td>
+          <td>{{ log.detalle }}</td>
+          <td>
+            {% if log.punto_venta %}
+              <span class="badge badge-punto">📍 {{ log.punto_venta }}</span>
+            {% else %}
+              <span class="badge badge-punto" style="opacity:0.6;">— Sin punto —</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="text-align:center; padding:30px; color:#8A7E6E;">No hay logs con esa búsqueda. Prueba buscar otra cosa.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="paginacion">
+  {% if page_obj.has_previous %}<a href="?buscar={{ buscar }}&page={{ page_obj.previous_page_number }}">⬅ Anterior</a>{% endif %}
+  <span class="actual">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?buscar={{ buscar }}&page={{ page_obj.next_page_number }}">Siguiente ➡</a>{% endif %}
+</div>
+{% endif %}
+
+<div style="max-width:1150px; margin:16px auto 0 auto; text-align:center; font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9A7E6E;">Savanna POS • Logs • SafariBD • Touch 1920x1080</div>
+
+</body>
+</html>

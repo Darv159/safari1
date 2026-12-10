@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venta Rápida - {{ punto }} - Parque Safari</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+  body{background:#F5EFE6;background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px);background-size:24px 24px;padding:14px}
+  header{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:0 auto;flex-wrap:wrap;gap:10px}
+  header h1{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  header a{color:#1B3A2D;font-weight:900;text-decoration:none;font-size:13px}
+  .tabs{max-width:1280px;margin:14px auto;display:flex;gap:8px;flex-wrap:wrap}
+  .tab{padding:10px 18px;border:2.5px solid #1B3A2D;border-radius:999px;background:#FFFBF2;font-weight:900;cursor:pointer;font-size:12px;text-transform:uppercase}
+  .tab.active{background:#EAB308;box-shadow:3px 3px 0 #1B3A2D}
+  .layout{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 340px;gap:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-content:start}
+  .prod{background:white;border:2.5px solid #1B3A2D;border-radius:14px;overflow:hidden;cursor:pointer;transition:.12s}
+  .prod:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1B3A2D}
+  .prod img{width:100%;height:110px;object-fit:cover;background:#F5EFE6;display:block}
+  .prod .info{padding:8px 10px}
+  .prod .cat{font-size:10px;font-weight:900;color:#888;text-transform:uppercase}
+  .prod .name{font-size:12px;font-weight:800;color:#1B3A2D;line-height:1.2;min-height:30px}
+  .prod .price{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:#C76B1A;margin-top:2px}
+  .prod.entretencion{border-color:#EAB308;background:#FFFEF0}
+  .pedido{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:14px;display:flex;flex-direction:column}
+  .pedido h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  .item{display:flex;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid #eee;font-size:13px;font-weight:700;color:#1B3A2D}
+  .item .del{color:#C00;cursor:pointer;font-weight:900;margin-left:6px}
+  .total{display:flex;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;margin-top:12px;border-top:3px solid #1B3A2D;padding-top:10px}
+  .btn{width:100%;height:54px;border-radius:14px;border:3px solid #1B3A2D;background:#1B3A2D;color:white;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;cursor:pointer;margin-top:12px;box-shadow:4px 4px 0 #EAB308;text-transform:uppercase}
+  .nota{background:#FFF3CD;border:2px dashed #EAB308;border-radius:10px;padding:10px;font-size:11px;font-weight:700;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦁 VENTA RÁPIDA - {{ punto|upper }}</h1>
+  <div>{{ usuario }} | <a href="/cajeros/">← Puntos</a> | <a href="/tickets/">🧾 Tickets</a> | <a href="/login/">Cerrar Sesión ✕</a></div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-f="todos">🍽 Todo</button>
+  <button class="tab" data-f="peluches">🧸 Peluches</button>
+  <button class="tab" data-f="entretencion">🎟️ Entradas / Safari - Se vende en todos los puntos</button>
+  <button class="tab" data-f="burgers">🍔 Restaurant</button>
+  <button class="tab" data-f="bebidas">🥤 Bebidas</button>
+  <button class="tab" data-f="carnes">🥩 Carnes</button>
+</div>
+
+<div class="layout">
+  <div class="grid">
+    {% for p in productos %}
+    <div class="prod {% if p.categoria == 'Entretencion' %}entretencion{% endif %}" data-cat="{{ p.categoria|lower }}" data-name="{{ p.nombre }}" data-price="{{ p.precio }}">
+      {% if p.imagen %}<img src="{% static p.imagen %}" alt="{{ p.nombre }}">{% endif %}
+      <div class="info">
+        <div class="cat">{{ p.categoria }} {% if p.categoria == 'Entretencion' %}• TODOS LOS PUNTOS{% endif %}</div>
+        <div class="name">{{ p.nombre }}</div>
+        <div class="price">{% if p.precio == 0 %}GRATIS{% else %}${{ p.precio }}{% endif %}</div>
+      </div>
+    </div>
+    {% empty %}
+    <p style="grid-column:1/-1;text-align:center;padding:30px;font-weight:700;color:#888;">No hay productos en BD. Corre py crear_productos_peluches_tickets.py</p>
+    {% endfor %}
+  </div>
+
+  <div class="pedido">
+    <h3>VENTA • {{ punto }}</h3>
+    <p style="font-size:11px;color:#666;margin-top:4px;">Sin mesa - Venta mostrador. Boletería en cualquier punto.</p>
+    <div id="lista" style="margin-top:12px;min-height:120px;flex:1;"></div>
+    <div class="total"><span>Total</span><span id="totalTxt">$0</span></div>
+    <button class="btn" id="btnCobrarRapida">💰 Cobrar y Generar Ticket →</button>
+    <div class="nota">🎟️ Las entradas y safaris se pueden vender en Peluches, Heladería, Tirolesa y Restaurant. El cliente no hace fila en boletería, se le imprime el ticket acá mismo.<br><br>Entrada General $7.000 • Safari Felinos $8.000 • Expedition / Jurásico / Herbívoros $7.000 • Menor 90cm / +65 / Discapacidad GRATIS</div>
+  </div>
+</div>
+
+<script>
+let carrito=[], total=0;
+let punto = "{{ punto }}";
+document.querySelectorAll('.tab').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    let f=b.dataset.f;
+    document.querySelectorAll('.prod').forEach(p=>{p.style.display=(f==='todos'||p.dataset.cat===f)?'block':'none';});
+  });
+});
+document.querySelectorAll('.prod').forEach(p=>{
+  p.addEventListener('click',()=>{
+    carrito.push({nombre:p.dataset.name, precio:parseInt(p.dataset.price)});
+    total+=parseInt(p.dataset.price); render();
+  });
+});
+function render(){
+  let l=document.getElementById('lista');
+  if(carrito.length===0) l.innerHTML='<p style="text-align:center;color:#888;padding:20px;font-weight:700;">Toca productos pa agregar</p>';
+  else l.innerHTML=carrito.map((it,i)=>`<div class="item"><span>${it.nombre}</span><b>$${it.precio.toLocaleString('es-CL')} <span class="del" onclick="quitar(${i})">✕</span></b></div>`).join('');
+  document.getElementById('totalTxt').textContent='$'+total.toLocaleString('es-CL');
+}
+function quitar(i){ total-=carrito[i].precio; carrito.splice(i,1); render(); }
+document.getElementById('btnCobrarRapida').addEventListener('click', async ()=>{
+  if(carrito.length===0) return alert('Agrega productos po wn');
+  try{
+    let resp = await fetch('/api/crear-venta-rapida/', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({punto: punto, items: carrito, total: total})
+    });
+    let data = await resp.json();
+    if(!data.ok) return alert('Error: ' + (data.error||''));
+    window.open('/ticket/' + data.venta_id + '/?tipo=boleta', '_blank', 'width=360,height=600');
+    alert('Venta cobrada en ' + punto + ' - Ticket #' + data.venta_id);
+    carrito=[]; total=0; render();
+  }catch(e){ alert('Error conexión: '+e); }
+});
+render();
+</script>
+</body>
+</html>

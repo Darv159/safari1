@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Jornadas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body { min-height:100vh; background:#F5EFE6; background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px); background-size:24px 24px; font-family:'Inter',sans-serif; padding:20px; }
+.header { max-width:1150px; margin:0 auto 20px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0px #1B3A2D; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:10px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.welcome { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.welcome em{ color:#C76B1A; font-style:normal; }
+.btn-volver { height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center; }
+.stats { max-width:1150px; margin:0 auto 16px auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+.stat { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; padding:16px; box-shadow:4px 4px 0 #1B3A2D; }
+.stat span{ font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#8A7E6E; }
+.stat b{ display:block; font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:900; color:#1B3A2D; margin-top:4px; }
+.buscar { max-width:1150px; margin:0 auto 16px auto; display:block; width:100%; height:46px; border:3px solid #1B3A2D; border-radius:14px; padding:0 14px; font-size:14px; font-weight:700; background:white; outline:none; }
+.table-wrap{ max-width:1150px; margin:0 auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0 #1B3A2D; overflow:hidden; }
+table{ width:100%; border-collapse:collapse; }
+th{ background:#1B3A2D; color:#FFFBF2; font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:12px; text-align:left; }
+td{ padding:12px; border-bottom:1.5px solid #E8DCC8; font-size:13px; font-weight:600; color:#1B3A2D; }
+tr:last-child td{ border-bottom:none; }
+.badge{ display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900; }
+.abierta{ background:#D1FFE6; color:#065F2E; }
+.cerrada{ background:#FFE3D1; color:#8A3A00; }
+.sin-resultado{ padding:24px; text-align:center; font-weight:800; color:#888; }
+.monto{ font-variant-numeric: tabular-nums; font-weight:800; }
+.aviso{ max-width:1150px; margin:0 auto 12px auto; background:#FFF3CD; border:2.5px dashed #EAB308; border-radius:12px; padding:12px 14px; font-size:13px; font-weight:700; color:#5A4A00; display:none; }
+.paginacion{ max-width:1150px; margin:14px auto 0 auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:14px; box-shadow:4px 4px 0 #1B3A2D; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.paginacion span{ font-size:12px; font-weight:800; color:#1B3A2D; }
+.pag-btns{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.pag-btn{ height:38px; min-width:38px; padding:0 10px; border-radius:10px; border:2.5px solid #1B3A2D; background:white; color:#1B3A2D; font-weight:900; font-size:12px; cursor:pointer; }
+.pag-btn.activo{ background:#1B3A2D; color:white; }
+.pag-btn:disabled{ opacity:.4; cursor:not-allowed; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="logo"><b>SAVANNA</b> ADMINISTRACIÓN</div>
+    <div class="welcome">Control de <em>Jornadas</em></div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span style="font-weight:900; font-size:12px; text-transform:uppercase;">👤 {{ usuario|default:"admin" }}</span>
+    <a href="/admin-dashboard/" class="btn-volver">← Volver</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span>Total Jornadas</span><b id="statTotal">{{ total }}</b></div>
+  <div class="stat"><span>Jornadas Abiertas</span><b id="statAbiertas" style="color:#065F2E;">{{ abiertas }}</b></div>
+  <div class="stat"><span>Jornadas Cerradas</span><b id="statCerradas" style="color:#8A3A00;">{{ cerradas }}</b></div>
+  <div class="stat"><span>Total Monto Inicial</span><b id="statInicial">${{ total_inicial }}</b></div>
+  <div class="stat"><span>Total Monto Final</span><b id="statFinal">${{ total_final }}</b></div>
+</div>
+
+<div class="aviso" id="avisoLocal">⚠ Mostrando jornadas guardadas en este navegador. Si el backend no guardó, revisa que hiciste <b>makemigrations + migrate</b> y que <b>/api/apertura-jornada/</b> existe en <b>urls.py</b>.</div>
+
+<input type="text" id="buscarJornada" class="buscar" placeholder="🔍 Buscar por usuario, punto, fecha, estado, monto... Ej: cajero1, Peluches, Abierta, 10/12" oninput="filtrarJornadas()">
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>ID</th><th>Punto de Venta</th><th>Usuario</th><th>Fecha</th><th>Hora Apertura</th><th>Hora Cierre</th><th>Monto Inicial</th><th>Monto Final</th><th>Estado</th>
+    </tr>
+  </thead>
+  <tbody id="tablaJornadas">
+    {% for j in jornadas %}
+    <tr>
+      <td>#{{ j.id }}</td>
+      <td><b>{{ j.punto_venta.nombre|default:"Sin punto asignado" }}</b></td>
+      <td>{{ j.usuario }}</td>
+      <td>{{ j.fecha|date:"d/m/Y" }}</td>
+      <td>{% if j.hora_apertura %}{{ j.hora_apertura|time:"H:i" }}{% else %}—{% endif %}</td>
+      <td>{% if j.hora_cierre %}{{ j.hora_cierre|time:"H:i" }}{% else %}<span style="color:#999;">— Sin cierre —</span>{% endif %}</td>
+      <td class="monto">${{ j.monto_inicial }}</td>
+      <td class="monto">{% if j.monto_final is not None %}${{ j.monto_final }}{% else %}—{% endif %}</td>
+      <td>{% if j.abierta %}<span class="badge abierta">● ABIERTA</span>{% else %}<span class="badge cerrada">● CERRADA</span>{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr id="filaVacia"><td colspan="9" class="sin-resultado">🔍 Sin jornadas registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<div id="sinJornadas" class="sin-resultado" style="display:none;">🔍 Sin resultados para el criterio de búsqueda ingresado.</div>
+</div>
+
+<div class="paginacion" id="paginacion">
+  <span id="infoPag">Mostrando 0 - 0 de 0 jornadas</span>
+  <div class="pag-btns" id="pagBtns"></div>
+</div>
+
+<script>
+let paginaActual = 1;
+const POR_PAGINA = 10;
+let filasFiltradas = [];
+
+function normalizar(texto){ return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+
+function filtrarJornadas(){
+  paginaActual = 1;
+  aplicarFiltroYPaginacion();
+}
+
+function aplicarFiltroYPaginacion(){
+  let q = normalizar(document.getElementById('buscarJornada').value);
+  filasFiltradas = [];
+  document.querySelectorAll('#tablaJornadas tr').forEach(fila=>{
+    if(fila.id === 'filaVacia') return;
+    let texto = normalizar(fila.textContent);
+    let ok = !q || texto.includes(q);
+    if(ok) filasFiltradas.push(fila);
+  });
+  // Si hay búsqueda y 0 resultados
+  document.getElementById('sinJornadas').style.display = (q && filasFiltradas.length===0) ? 'block' : 'none';
+  renderPaginacion();
+}
+
+function renderPaginacion(){
+  let total = filasFiltradas.length;
+  let totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  if(paginaActual > totalPaginas) paginaActual = totalPaginas;
+  if(paginaActual < 1) paginaActual = 1;
+
+  // Ocultar todo, mostrar solo la página actual
+  document.querySelectorAll('#tablaJornadas tr').forEach(fila=>{
+    if(fila.id === 'filaVacia') return;
+    fila.style.display = 'none';
+  });
+  let inicio = (paginaActual - 1) * POR_PAGINA;
+  let fin = Math.min(inicio + POR_PAGINA, total);
+  filasFiltradas.slice(inicio, fin).forEach(fila=>{ fila.style.display = ''; });
+
+  document.getElementById('infoPag').textContent = total === 0 ? 'Mostrando 0 - 0 de 0 jornadas' : `Mostrando ${inicio+1} - ${fin} de ${total} jornadas`;
+
+  // Botones
+  let btns = document.getElementById('pagBtns');
+  btns.innerHTML = '';
+  let btnPrev = document.createElement('button');
+  btnPrev.className = 'pag-btn';
+  btnPrev.textContent = '← Anterior';
+  btnPrev.disabled = paginaActual <= 1;
+  btnPrev.onclick = ()=>{ paginaActual--; renderPaginacion(); };
+  btns.appendChild(btnPrev);
+
+  // Números: muestra hasta 5 páginas alrededor de la actual
+  let desde = Math.max(1, paginaActual - 2);
+  let hasta = Math.min(totalPaginas, desde + 4);
+  if(hasta - desde < 4) desde = Math.max(1, hasta - 4);
+  for(let i=desde; i<=hasta; i++){
+    let b = document.createElement('button');
+    b.className = 'pag-btn' + (i===paginaActual ? ' activo' : '');
+    b.textContent = i;
+    b.onclick = ()=>{ paginaActual = i; renderPaginacion(); };
+    btns.appendChild(b);
+  }
+
+  let btnNext = document.createElement('button');
+  btnNext.className = 'pag-btn';
+  btnNext.textContent = 'Siguiente →';
+  btnNext.disabled = paginaActual >= totalPaginas;
+  btnNext.onclick = ()=>{ paginaActual++; renderPaginacion(); };
+  btns.appendChild(btnNext);
+
+  document.getElementById('paginacion').style.display = total === 0 ? 'none' : 'flex';
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  let filas = document.querySelectorAll('#tablaJornadas tr');
+  let tieneDatos = filas.length > 0 && !document.getElementById('filaVacia');
+  if(!tieneDatos){
+    let hist = [];
+    try{ hist = JSON.parse(localStorage.getItem('jornada_historial') || '[]'); }catch(e){ hist=[]; }
+    if(hist.length > 0){
+      document.getElementById('avisoLocal').style.display = 'block';
+      let tbody = document.getElementById('tablaJornadas');
+      tbody.innerHTML = '';
+      let totalIni = 0, totalFin = 0, ab=0, ce=0;
+      hist.slice().reverse().forEach((j, idx)=>{
+        totalIni += parseInt(j.monto_inicial||0);
+        if(j.monto_final) totalFin += parseInt(j.monto_final||0);
+        if(j.abierta) ab++; else ce++;
+        let hApertura = (j.hora_apertura || '').toString().slice(0,5);
+        let hCierre = (j.hora_cierre || '').toString().slice(0,5);
+        let tr = document.createElement('tr');
+        tr.innerHTML = `<td>#${j.id || (idx+1)}</td><td><b>${j.punto_venta || j.punto || ''}</b></td><td>${j.usuario || ''}</td><td>${j.fecha || ''}</td><td>${hApertura || '—'}</td><td>${hCierre ? hCierre : '<span style="color:#999;">— Sin cierre —</span>'}</td><td class="monto">$${parseInt(j.monto_inicial||0).toLocaleString('es-CL')}</td><td class="monto">${j.monto_final!=null && j.monto_final!=='' ? '$'+parseInt(j.monto_final).toLocaleString('es-CL') : '—'}</td><td>${j.abierta ? '<span class="badge abierta">● ABIERTA</span>' : '<span class="badge cerrada">● CERRADA</span>'}</td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('statTotal').textContent = hist.length;
+      document.getElementById('statAbiertas').textContent = ab;
+      document.getElementById('statCerradas').textContent = ce;
+      document.getElementById('statInicial').textContent = '$' + totalIni.toLocaleString('es-CL');
+      document.getElementById('statFinal').textContent = '$' + totalFin.toLocaleString('es-CL');
+    }
+  }
+  aplicarFiltroYPaginacion();
+});
+</script>
+</body>
+</html>

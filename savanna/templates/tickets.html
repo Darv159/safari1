@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tickets Guardados - Savanna</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#F5EFE6; font-family:'Inter',sans-serif; padding:16px; }
+.wrap { max-width:1000px; margin:0 auto; }
+header { background:#1B3A2D; color:white; padding:18px 22px; border-radius:16px; display:flex; justify-content:space-between; align-items:center; }
+header a { color:#EAB308; text-decoration:none; font-weight:800; }
+.card { background:white; border:3px solid #1B3A2D; border-radius:14px; padding:14px 16px; margin:12px 0; display:flex; justify-content:space-between; align-items:center; }
+.card b { font-size:17px; color:#1B3A2D; }
+.card span { font-size:12px; color:#666; font-weight:600; }
+.btn-ver { padding:10px 16px; border-radius:10px; border:2.5px solid #1B3A2D; background:#1B3A2D; color:white; font-weight:900; cursor:pointer; font-size:12px; }
+.badge { padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900; margin-left:8px; }
+.badge-pagada { background:#D1FAE5; color:#065F46; }
+.badge-pendiente { background:#FEF3C7; color:#92400E; }
+.badge-fiado { background:#0284C7; color:white; }
+.buscar { width:100%; height:46px; border:2.5px solid #1B3A2D; border-radius:12px; padding:0 12px; font-weight:700; margin:14px 0; }
+.pagin { display:flex; gap:8px; justify-content:center; margin-top:16px; align-items:center; }
+.pagin a, .pagin span { padding:10px 14px; background:white; border:2px solid #1B3A2D; border-radius:10px; text-decoration:none; font-weight:800; color:#1B3A2D; }
+.pagin .actual { background:#EAB308; }
+.modal { display:none; position:fixed; inset:0; background:rgba(27,58,45,.85); z-index:100; padding:20px; overflow-y:auto; }
+.modal.show { display:block; }
+.modal-box { max-width:420px; margin:0 auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; padding:20px; text-align:center; }
+.ticket-fiado { display:none; background:#0284C7; color:white; text-align:center; font-weight:900; padding:10px; border-radius:8px; margin-bottom:10px; font-size:15px; letter-spacing:.05em; }
+@media print {
+  body * { visibility:hidden; }
+  #ticketParaImprimir, #ticketParaImprimir * { visibility:visible; }
+  #ticketParaImprimir { position:absolute; left:0; top:0; width:100%; border:none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1 style="font-family:'Barlow Condensed',sans-serif;">🧾 TICKETS GUARDADOS - {{ total_tickets }}</h1><a href="/admin-dashboard/">← Volver Admin</a></header>
+<form method="GET"><input class="buscar" name="buscar" placeholder="buscar" value="{{ buscar|default:'' }}"></form>
+
+{% for t in page_obj %}
+<div class="card">
+  <div>
+    <b>{{ t.numero }} - Mesa {{ t.mesa_codigo }} - ${{ t.total }}</b>
+    {% if t.pagada %}<span class="badge badge-pagada">✅ PAGADA</span>{% else %}<span class="badge badge-pendiente">⏳ PENDIENTE</span>{% endif %}
+    {% if t.es_fiado %}<span class="badge badge-fiado">📝 FIADO</span>{% endif %}
+    <br><span>{{ t.mesero }} | {{ t.fecha|date:"d/m/Y H:i" }} | Venta #{{ t.venta.id }}</span>
+    {% if t.es_fiado %}
+    <br><span style="color:#0284C7;font-weight:900;">📝 Fiado para {{ t.fiado_nombre }}{% if t.fiado_rut %} • RUT: {{ t.fiado_rut }}{% endif %}</span>
+    {% endif %}
+  </div>
+  <button class="btn-ver" onclick="verTicket('{{ t.numero }}','{{ t.mesa_codigo }}','{{ t.mesero }}','{{ t.total }}','{{ t.fecha|date:'d/m/Y H:i' }}', `{{ t.items_texto|safe }}`, '{{ t.tipo_pago_txt|default:t.tipo_pago|default:"" }}', '{{ t.fiado_nombre|default:""|escapejs }}', '{{ t.fiado_rut|default:""|escapejs }}')">🧾 Ver Ticket</button>
+</div>
+{% empty %}
+<p style="text-align:center; padding:40px; font-weight:700; color:#888;">Aún no hay tickets.</p>
+{% endfor %}
+
+<div class="pagin">
+  {% if page_obj.has_previous %}<a href="?page=1">⏮ Primera</a><a href="?page={{ page_obj.previous_page_number }}">← Anterior</a>{% endif %}
+  <span class="actual">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente →</a><a href="?page={{ page_obj.paginator.num_pages }}">Última ⏭</a>{% endif %}
+</div>
+</div>
+
+<!-- MODAL TICKET IGUAL QUE EN MESERO -->
+<div class="modal" id="modalTicket">
+  <div class="modal-box">
+    <div id="ticketParaImprimir" style="background:white; padding:20px; border:2px dashed #1B3A2D;">
+      <div id="ticketFiadoMarca" class="ticket-fiado">📝 FIADO</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif; font-size:28px;">🌴 SAVANNA</h2>
+      <p style="font-size:12px; font-weight:700;">Parque Safari - Restaurant</p>
+      <hr style="margin:12px 0;">
+      <div id="ticketContenido" style="text-align:left; font-size:14px; font-weight:700; line-height:1.6;"></div>
+      <hr style="margin:12px 0;">
+      <p style="font-size:11px; font-weight:700;">Gracias por su visita 🦁</p>
+    </div>
+    <br>
+    <button onclick="window.print()" style="width:100%; height:54px; background:#1B3A2D; color:white; border-radius:12px; font-weight:900; font-size:15px; cursor:pointer; border:3px solid #1B3A2D;">🖨 IMPRIMIR TICKET</button>
+    <button onclick="document.getElementById('modalTicket').classList.remove('show')" style="width:100%; height:44px; margin-top:8px; background:#FFFBF2; border:2.5px solid #1B3A2D; border-radius:12px; font-weight:900; cursor:pointer;">Cerrar ✕</button>
+  </div>
+</div>
+
+<script>
+function verTicket(numero, mesa, mesero, total, fecha, items, tipoPago, trabajador, rut){
+  let esFiado = (tipoPago || '').toUpperCase() === 'FIADO' || !!trabajador;
+  let marca = document.getElementById('ticketFiadoMarca');
+  if(marca) marca.style.display = esFiado ? 'block' : 'none';
+  let nombre = (trabajador || '').trim();
+  let rutTxt = (rut || '').trim();
+  document.getElementById('ticketContenido').innerHTML = `
+    <p>Ticket: <b>${numero}</b></p>
+    <p>Mesa: <b>${mesa}</b></p>
+    <p>Mesero: ${mesero}</p>
+    <p>Fecha: ${fecha}</p>
+    ${tipoPago ? `<p>Método de pago: <b>${tipoPago}</b></p>` : ''}
+    <br>
+    <p>${items}</p>
+    <br>
+    <p style="font-size:20px;">TOTAL: $${parseInt(total).toLocaleString('es-CL')}</p>
+    ${esFiado ? `<p style="font-size:13px; color:#0284C7; margin-top:8px;">📝 Fiado para <b>${nombre || 'Sin nombre'}</b>${rutTxt ? ` • RUT: <b>${rutTxt}</b>` : ''}</p>` : ''}
+  `;
+  document.getElementById('modalTicket').classList.add('show');
+}
+</script>
+</body>
+</html>

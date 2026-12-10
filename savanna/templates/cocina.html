@@ -1,0 +1,216 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Cocina</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#1B3A2D; font-family:'Inter',sans-serif; padding:14px; min-height:100vh; }
+.header { max-width:1280px; margin:0 auto 14px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0 #EAB308; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.15em; color:#1B3A2D; }
+.logo b { background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; }
+.user { display:flex; gap:8px; align-items:center; }
+.badge { background:#1B3A2D; color:white; padding:8px 14px; border-radius:999px; font-size:11px; font-weight:900; }
+.btn-logout { background:#FFFBF2; border:2.5px solid #1B3A2D; padding:8px 14px; border-radius:999px; font-size:11px; font-weight:900; color:#1B3A2D; text-decoration:none; }
+.contador { max-width:1280px; margin:0 auto; display:flex; gap:10px; }
+.mini { flex:1; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:14px; padding:10px; text-align:center; cursor:pointer; }
+.mini.activo { border-color:#EAB308; box-shadow:5px 5px 0 #1B3A2D; transform:translateY(-2px); }
+.mini b { font-family:'Barlow Condensed',sans-serif; font-size:28px; color:#1B3A2D; display:block; }
+.mini span { font-size:10px; font-weight:900; letter-spacing:.12em; color:#6B5A45; }
+.grid { max-width:1280px; margin:14px auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+.card { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; padding:14px; box-shadow:5px 5px 0 #EAB308; }
+.card.PREPARANDO { background:#FFF8D6; border-color:#EAB308; }
+.card.LISTO { background:#D6FFE9; border-color:#1AB37A; }
+.card h2 { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:900; color:#1B3A2D; display:flex; justify-content:space-between; }
+.estado { font-size:11px; padding:4px 10px; border-radius:999px; background:#FFD1D1; }
+.estado.PREPARANDO { background:#FFE27A; }
+.estado.LISTO { background:#1AB37A; color:white; }
+.meta { font-size:11px; color:#6B5A45; font-weight:700; margin:6px 0; }
+.items { background:white; border:2px solid #1B3A2D; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:700; line-height:1.6; color:#1B3A2D; }
+.items ul { list-style:none; }
+.items li { padding:7px 0; border-bottom:1px dashed #ddd; display:flex; gap:8px; align-items:center; }
+.items li:last-child { border-bottom:none; }
+.items li.hecho span { text-decoration:line-through; color:#888; }
+.check-item { width:20px; height:20px; accent-color:#1AB37A; cursor:pointer; flex-shrink:0; }
+.timer { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:900; color:#C76B1A; text-align:center; margin:8px 0; }
+.btn { width:100%; height:50px; border-radius:12px; border:3px solid #1B3A2D; font-weight:900; text-transform:uppercase; cursor:pointer; font-family:'Barlow Condensed',sans-serif; font-size:16px; margin-top:8px; }
+.btn-tomar { background:#EAB308; color:#1B3A2D; box-shadow:3px 3px 0 #1B3A2D; }
+.btn-listo { background:#1AB37A; color:white; box-shadow:3px 3px 0 #1B3A2D; }
+.vacio { grid-column:1/-1; background:#FFFBF2; border-radius:16px; padding:40px; text-align:center; font-weight:800; color:#1B3A2D; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo"><b>SAVANNA</b> COCINA • RESTAURANT</div>
+  <div class="user">
+    <div class="badge">COCINA "{{ usuario|default:"cocina1" }}"</div>
+    <a href="/login/" class="btn-logout">Cerrar Sesión ✕</a>
+  </div>
+</div>
+<div class="contador">
+  <div class="mini activo" onclick="filtrar('TODOS', this)"><b>{{ pedidos|length }}</b><span>PEDIDOS ACTIVOS</span></div>
+  <div class="mini" onclick="filtrar('PENDIENTE', this)"><b id="countPendiente">0</b><span>PENDIENTES</span></div>
+  <div class="mini" onclick="filtrar('PREPARANDO', this)"><b id="countPreparando">0</b><span>PREPARANDO</span></div>
+  <div class="mini" onclick="filtrar('LISTO', this)"><b id="countListo">0</b><span>LISTOS</span></div>
+</div>
+<div class="grid">
+{% for p in pedidos %}
+<div class="card {{ p.estado }}" data-estado="{{ p.estado }}" data-pedido="{{ p.id }}" data-creado="{{ p.creado|date:'U' }}">
+  <h2>MESA {{ p.mesa }} <span class="estado {{ p.estado }}">{{ p.estado }}</span></h2>
+  <div class="meta">Mesero: {{ p.mesero }} • Pedido #{{ p.id }} • {{ p.creado|date:"H:i" }}</div>
+  <div class="items">{% if p.items_texto %}{{ p.items_texto|linebreaksbr }}{% elif p.items %}{{ p.items|linebreaksbr }}{% else %}Sin detalle{% endif %}</div>
+  <div class="timer" data-timer="{{ p.id }}">00:00</div>
+  <div style="display:flex;justify-content:space-between;font-weight:900;color:#1B3A2D;"><span>Total</span><span>${{ p.total }}</span></div>
+  {% if p.estado == 'PENDIENTE' %}
+  <button class="btn btn-tomar" onclick="cambiar({{ p.id }},'tomar', this)">Tomar Pedido - Preparando</button>
+  {% elif p.estado == 'PREPARANDO' %}
+  <button class="btn btn-listo" onclick="cambiar({{ p.id }},'terminar', this)">Marcar como Listo para Servir</button>
+  {% elif p.estado == 'LISTO' %}
+  <div style="text-align:center;font-weight:900;color:#1AB37A;margin-top:8px;">ESPERANDO QUE MESERO SIRVA</div>
+  {% endif %}
+</div>
+{% empty %}
+<div class="vacio">No hay pedidos pendientes<br><small style="color:#888;">Cuando el mesero envíe un pedido, aparecerá en esta pantalla</small></div>
+{% endfor %}
+<div class="vacio" id="mensajeVacio" style="display:none;">No hay pedidos en este filtro</div>
+</div>
+<script>
+function getCookie(nombre){
+  let valor = null;
+  if(document.cookie && document.cookie !== ''){
+    let partes = document.cookie.split(';');
+    for(let i=0;i<partes.length;i++){
+      let c = partes[i].trim();
+      if(c.substring(0, nombre.length + 1) === (nombre + '=')){
+        valor = decodeURIComponent(c.substring(nombre.length + 1));
+        break;
+      }
+    }
+  }
+  return valor;
+}
+function getChecks(pedidoId){
+  try{ return JSON.parse(localStorage.getItem('cocina_' + pedidoId) || '[]'); }catch(e){ return []; }
+}
+function setChecks(pedidoId, arr){
+  localStorage.setItem('cocina_' + pedidoId, JSON.stringify(arr));
+}
+function renderItems(){
+  document.querySelectorAll('.items').forEach(div => {
+    let card = div.closest('.card');
+    let estado = card ? card.dataset.estado : '';
+    let pedidoId = card ? card.dataset.pedido : '';
+    let texto = div.textContent.trim();
+    if(!texto || texto === 'Sin detalle') return;
+    let partes = texto.split(/,|\n/).map(s => s.trim()).filter(Boolean);
+    if(partes.length <= 0) return;
+    let checks = getChecks(pedidoId);
+    let html = '<ul>' + partes.map((t, i) => {
+      let checked = checks.includes(i) ? 'checked' : '';
+      let cls = checks.includes(i) ? 'hecho' : '';
+      if(estado === 'PREPARANDO'){
+        return '<li class="' + cls + '"><input type="checkbox" class="check-item" data-pedido="' + pedidoId + '" data-idx="' + i + '" ' + checked + '> <span>' + t + '</span></li>';
+      } else {
+        return '<li><span>' + t + '</span></li>';
+      }
+    }).join('') + '</ul>';
+    div.innerHTML = html;
+  });
+  document.querySelectorAll('.check-item').forEach(cb => {
+    cb.addEventListener('change', () => {
+      let pid = cb.dataset.pedido;
+      let idx = parseInt(cb.dataset.idx);
+      let arr = getChecks(pid);
+      if(cb.checked){
+        if(!arr.includes(idx)) arr.push(idx);
+        cb.closest('li').classList.add('hecho');
+      } else {
+        arr = arr.filter(x => x !== idx);
+        cb.closest('li').classList.remove('hecho');
+      }
+      setChecks(pid, arr);
+    });
+  });
+}
+renderItems();
+let pend = document.querySelectorAll('.card.PENDIENTE').length;
+let prep = document.querySelectorAll('.card.PREPARANDO').length;
+let listo = document.querySelectorAll('.card.LISTO').length;
+document.getElementById('countPendiente').textContent = pend;
+document.getElementById('countPreparando').textContent = prep;
+document.getElementById('countListo').textContent = listo;
+function filtrar(estado, el){
+  document.querySelectorAll('.mini').forEach(m => m.classList.remove('activo'));
+  if(el) el.classList.add('activo');
+  let visibles = 0;
+  document.querySelectorAll('.grid .card').forEach(card => {
+    let mostrar = estado === 'TODOS' || card.dataset.estado === estado;
+    card.style.display = mostrar ? '' : 'none';
+    if(mostrar) visibles++;
+  });
+  let vacio = document.getElementById('mensajeVacio');
+  if(vacio) vacio.style.display = visibles === 0 ? 'block' : 'none';
+}
+function actualizarTimers(){
+  document.querySelectorAll('.card').forEach(card=>{
+    let creado = parseInt(card.dataset.creado) * 1000;
+    let diff = Math.floor((Date.now() - creado)/1000);
+    if(diff < 0) diff = 0;
+    let m = Math.floor(diff/60).toString().padStart(2,'0');
+    let s = (diff%60).toString().padStart(2,'0');
+    let el = card.querySelector('.timer');
+    if(el) el.textContent = m + ':' + s;
+  });
+}
+actualizarTimers();
+setInterval(actualizarTimers, 1000);
+let guardandoEstado = false;
+async function cambiar(id, accion, btn){
+  if(accion === 'terminar'){
+    let card = btn.closest('.card');
+    let checks = card ? card.querySelectorAll('.check-item') : [];
+    if(checks.length > 0){
+      let faltan = [...checks].filter(c => !c.checked).length;
+      if(faltan > 0){
+        alert('Te falta ' + faltan + ' por marcar');
+        return;
+      }
+      localStorage.removeItem('cocina_' + id);
+    }
+  }
+  let textoOriginal = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Guardando...'; }
+  guardandoEstado = true;
+  try{
+    let url = accion === 'tomar' ? `/api/cocina-tomar/${id}/` : `/api/cocina-terminar/${id}/`;
+    let r = await fetch(url, {
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({})
+    });
+    let texto = await r.text();
+    let d = null;
+    try{ d = JSON.parse(texto); }catch(e){ d = null; }
+    if(!r.ok || !d || !d.ok){
+      throw new Error((d && d.error) ? d.error : ('Error HTTP ' + r.status));
+    }
+    location.reload();
+  }catch(e){
+    alert('Error al cambiar el estado: ' + e.message);
+    if(btn){ btn.disabled = false; btn.textContent = textoOriginal; }
+  }finally{
+    guardandoEstado = false;
+  }
+}
+setInterval(() => {
+  if(!guardandoEstado && !document.querySelector('button[disabled]')){
+    location.reload();
+  }
+}, 15000);
+</script>
+</body>
+</html>

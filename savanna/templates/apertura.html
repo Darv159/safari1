@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Apertura de Jornada</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body { min-height:100vh; background:#F5EFE6; background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px); background-size:24px 24px; font-family:'Inter',sans-serif; padding:20px; }
+.header { max-width:600px; margin:0 auto 20px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0px #1B3A2D; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:10px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.welcome { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.welcome em{ color:#C76B1A; font-style:normal; }
+.box { max-width:600px; margin:0 auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0px #1B3A2D; padding:24px; }
+.box h2{ font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.box p{ font-size:13px; font-weight:600; color:#6B5A45; margin-top:6px; line-height:1.4; }
+label{ display:block; margin-top:16px; font-size:12px; font-weight:900; text-transform:uppercase; letter-spacing:.08em; color:#1B3A2D; }
+select, input{ width:100%; height:48px; border:3px solid #1B3A2D; border-radius:14px; padding:0 14px; margin-top:6px; font-size:14px; font-weight:700; background:white; outline:none; }
+.btn { margin-top:18px; width:100%; height:52px; border-radius:14px; border:3px solid #1B3A2D; background:#1B3A2D; color:white; font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:900; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.btn-sec{ background:#FFFBF2; color:#1B3A2D; }
+.jornada-abierta{ background:#1B3A2D; color:#FFFBF2; border-radius:14px; padding:16px; margin-top:16px; }
+.jornada-abierta b{ font-family:'Barlow Condensed',sans-serif; font-size:20px; text-transform:uppercase; }
+.jornada-abierta span{ font-size:12px; font-weight:700; opacity:.9; }
+.msg{ margin-top:14px; padding:12px; border-radius:12px; font-size:13px; font-weight:800; text-align:center; }
+.msg-error{ background:#FFD1D1; color:#8B0000; border:2px solid #8B0000; }
+.msg-ok{ background:#D1FFE6; color:#065F2E; border:2px solid #065F2E; }
+.btn-volver { height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="logo"><b>SAVANNA</b> APERTURA</div>
+    <div class="welcome">Apertura <em>Jornada</em></div>
+  </div>
+  <a href="/puntos-venta/" class="btn-volver">← Volver</a>
+</div>
+
+<div class="box">
+  <h2>📋 Apertura de Jornada</h2>
+  <p>Registre el punto de venta y el monto inicial de caja para iniciar la jornada. Si ya existe una jornada abierta, se cerrará automáticamente al abrir una nueva.</p>
+
+  {% if error %}<div class="msg msg-error">{{ error }}</div>{% endif %}
+  {% if mensaje %}<div class="msg msg-ok">{{ mensaje }}</div>{% endif %}
+
+  {% if jornada %}
+  <div class="jornada-abierta">
+    <b>● Jornada Abierta - {{ jornada.punto_venta.nombre|default:"Sin punto asignado" }}</b><br>
+    <span>Usuario: {{ jornada.usuario }} | Apertura: {{ jornada.hora_apertura|date:"d/m/Y H:i" }} | Monto inicial: ${{ jornada.monto_inicial }}</span>
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/apertura/">
+    {% csrf_token %}
+    <label>Punto de Venta</label>
+    <select name="punto_venta" required>
+      {% for p in puntos %}
+        <option value="{{ p.id }}">{{ p.nombre }}</option>
+      {% empty %}
+        <option value="">Sin puntos de venta registrados</option>
+      {% endfor %}
+    </select>
+
+    <label>Monto Inicial de Caja ($)</label>
+    <input type="number" name="monto_inicial" value="0" min="0" required>
+
+    <button type="submit" class="btn">Abrir Jornada →</button>
+    <a href="/puntos-venta/" style="text-decoration:none;"><div class="btn btn-sec">Cancelar</div></a>
+  </form>
+</div>
+</body>
+</html>

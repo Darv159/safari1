@@ -1,0 +1,978 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Mesero Restaurant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body { min-height:100vh; background:#F5EFE6; background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px); background-size:24px 24px; font-family:'Inter',sans-serif; padding:12px; }
+.header { max-width:1320px; margin:0 auto 12px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:12px 18px; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:8px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.header-right { display:flex; gap:8px; align-items:center; }
+.user-badge { height:36px; padding:0 14px; border-radius:999px; border:2.5px solid #1B3A2D; background:#1B3A2D; color:white; font-size:11px; font-weight:900; text-transform:uppercase; display:flex; align-items:center; gap:6px; }
+.btn-mesas { height:36px; padding:0 14px; border-radius:999px; border:2.5px solid #1B3A2D; background:#EAB308; color:#1B3A2D; font-size:11px; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.btn-logout { height:36px; padding:0 14px; border-radius:999px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:11px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center; cursor:pointer; }
+.layout { max-width:1320px; margin:0 auto; display:grid; grid-template-columns:140px 1fr 340px; gap:12px; height:calc(100vh - 90px); }
+.cats { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:10px; display:flex; flex-direction:column; gap:8px; }
+.cat { height:64px; border-radius:14px; border:2.5px solid #1B3A2D; background:#FFFBF2; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:900; text-transform:uppercase; color:#1B3A2D; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.cat.active { background:#EAB308; box-shadow:3px 3px 0px #1B3A2D; }
+.cat.safari { background:#EAB308; }
+.catalog { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:14px; overflow-y:auto; }
+.catalog h2{ font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:900; text-transform:uppercase; color:#1B3A2D; margin-bottom:12px; }
+.buscar { width:100%; height:42px; border:2.5px solid #1B3A2D; border-radius:12px; padding:0 12px; font-family:'Inter',sans-serif; font-size:13px; font-weight:700; color:#1B3A2D; background:white; outline:none; margin-bottom:12px; }
+.buscar:focus { box-shadow:3px 3px 0px #EAB308; }
+.buscar-mesas { height:36px; margin-bottom:8px; margin-top:10px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.prod { background:white; border:2.5px solid #1B3A2D; border-radius:14px; overflow:hidden; cursor:pointer; }
+.prod:hover { transform:translate(-2px,-2px) scale(1.02); box-shadow:4px 4px 0px #1B3A2D; }
+.prod img{ width:100%; height:110px; object-fit:cover; background:#F5EFE6; display:block; }
+.prod .no-foto{ width:100%; height:110px; background:#FFF3C4; display:flex; align-items:center; justify-content:center; font-size:48px; }
+.prod .info{ padding:8px 10px; } .prod .name{ font-size:12px; font-weight:800; color:#1B3A2D; } .prod .price{ margin-top:4px; font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:900; color:#C76B1A; }
+.prod.entretencion{ border-color:#EAB308; background:#FFFEF0; }
+.pedido { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; box-shadow:5px 5px 0px #1B3A2D; padding:14px; display:flex; flex-direction:column; }
+.pedido h3{ font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.mesa-select { margin-top:0; display:grid; grid-template-columns:repeat(7,1fr); gap:6px; max-height:210px; overflow-y:auto; padding-right:4px; }
+.mesa { height:36px; border-radius:10px; border:2px solid #1B3A2D; background:#FFFBF2; font-size:11px; font-weight:900; color:#1B3A2D; cursor:pointer; }
+.mesa.active { background:#1B3A2D; color:white; box-shadow:2px 2px 0px #EAB308; }
+.mesa.ocupada { background:#C76B1A; color:white; }
+.mesa.bloqueada { background:#C76B1A !important; color:white !important; cursor:not-allowed !important; opacity:.9; }
+.mesa:disabled { cursor:not-allowed; opacity:.9; }
+.items { margin-top:12px; flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; min-height:120px; }
+.item { background:white; border:2px solid #1B3A2D; border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:#1B3A2D; }
+.item .del { width:22px; height:22px; border-radius:50%; border:2px solid #1B3A2D; background:#FFD1D1; color:#8B0000; font-weight:900; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-left:8px; }
+.total { margin-top:12px; border-top:3px solid #1B3A2D; padding-top:10px; display:flex; justify-content:space-between; font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; color:#1B3A2D; }
+.btn-enviar { margin-top:12px; width:100%; height:54px; border-radius:14px; border:3px solid #1B3A2D; background:#1B3A2D; color:white; font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:900; text-transform:uppercase; box-shadow:4px 4px 0px #EAB308; cursor:pointer; }
+.modal { display:none; position:fixed; inset:0; background:rgba(27,58,45,.85); z-index:100; padding:20px; overflow-y:auto; }
+.modal.show { display:block; }
+.modal-box { max-width:980px; margin:0 auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0px #1B3A2D; padding:20px; }
+.modal-title { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.mesas-activas { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; margin-top:16px; }
+.mesa-card { background:white; border:3px solid #1B3A2D; border-radius:14px; padding:14px; }
+.mesa-card h4{ font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:900; color:#1B3A2D; display:flex; justify-content:space-between; }
+.mesa-card .timer { font-family:'Barlow Condensed',sans-serif; font-size:34px; font-weight:900; color:#C76B1A; text-align:center; margin:6px 0; }
+.mesa-card .lista { margin-top:8px; font-size:12px; font-weight:600; color:#3D4F3D; background:white; border:2px solid #1B3A2D; border-radius:10px; padding:6px 10px; }
+.mesa-card .lista ul { list-style:none; padding:0; margin:0; }
+.mesa-card .lista li { padding:7px 0; border-bottom:1px dashed #ddd; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.mesa-card .lista li:last-child { border-bottom:none; }
+.mesa-card .lista li.pendiente { background:#FFE4E4; color:#B91C1C; border-left:4px solid #EF4444; padding-left:8px; font-weight:900; }
+.mesa-card .lista li.pendiente-servido { background:#D6FFE9; color:#065F46; border-left:4px solid #1AB37A; padding-left:8px; font-weight:900; }
+.badge-pendiente { background:#EF4444; color:white; font-size:9px; font-weight:900; padding:3px 7px; border-radius:999px; letter-spacing:.08em; }
+.badge-servido { background:#1AB37A; color:white; font-size:9px; font-weight:900; padding:3px 7px; border-radius:999px; letter-spacing:.08em; }
+.btn-mini-servido { background:#1AB37A; color:white; border:2px solid #1B3A2D; border-radius:999px; padding:4px 10px; font-size:10px; font-weight:900; cursor:pointer; white-space:nowrap; }
+.btn-mini-servido:hover { background:#14975F; }
+.barra { background:#FFF8D6; border:2.5px solid #1B3A2D; border-radius:10px; padding:8px; text-align:center; margin-top:10px; }
+.barra .pasos { display:flex; justify-content:space-between; font-size:10px; font-weight:900; margin-top:4px; }
+.barra .pasos span { opacity:.35; } .barra .pasos span.on { opacity:1; }
+.btn-servido { margin-top:8px; width:100%; height:44px; border-radius:10px; border:3px solid #1B3A2D; background:#1AB37A; color:white; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.btn-ticket { margin-top:8px; width:100%; height:44px; border-radius:10px; border:3px solid #1B3A2D; background:#EAB308; color:#1B3A2D; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.btn-ticket:disabled { background:#E5E7EB; color:#9CA3AF; cursor:not-allowed; border-color:#9CA3AF; }
+.btn-pagado { margin-top:8px; width:100%; height:44px; border-radius:10px; border:3px solid #1B3A2D; background:#1B3A2D; color:white; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.btn-pagado:disabled { background:#9CA3AF; color:white; cursor:not-allowed; border-color:#9CA3AF; }
+.btn-mover { margin-top:8px; width:100%; height:44px; border-radius:10px; border:3px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.btn-mover:hover { background:#EAB308; }
+.mover-select { width:100%; height:44px; border:2.5px solid #1B3A2D; border-radius:10px; font-weight:800; padding:0 10px; margin-top:8px; background:white; }
+.btn-confirmar-mover { margin-top:12px; width:100%; height:48px; border-radius:12px; border:3px solid #1B3A2D; background:#EAB308; color:#1B3A2D; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.btn-confirmar-mover:disabled { background:#E5E7EB; color:#9CA3AF; cursor:not-allowed; }
+.mover-error { margin-top:8px; color:#B91C1C; font-size:12px; font-weight:900; text-align:center; min-height:18px; }
+.btn-cerrar { height:44px; padding:0 20px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.btn-agregar { margin-top:8px; width:100%; height:44px; border-radius:10px; border:3px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.agregar-box { display:none; margin-top:8px; background:#FFF8D6; border:2.5px solid #1B3A2D; border-radius:10px; padding:10px; position:relative; }
+.agregar-box label { font-size:10px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+.agregar-box input[type="text"], .agregar-box input[type="number"] { width:100%; height:38px; border:2px solid #1B3A2D; border-radius:8px; padding:0 8px; margin-top:6px; font-weight:700; background:white; }
+.sugerencias { position:absolute; left:10px; right:10px; top:78px; background:white; border:2.5px solid #1B3A2D; border-radius:10px; z-index:10; overflow:hidden; display:none; box-shadow:4px 4px 0 #1B3A2D; }
+.sugerencia { padding:10px; cursor:pointer; font-size:12px; font-weight:800; display:flex; justify-content:space-between; border-bottom:1px solid #eee; }
+.sugerencia:hover { background:#FFF8D6; }
+.sugerencia:last-child { border-bottom:none; }
+.seleccionado { margin-top:6px; font-size:11px; background:white; border:2px dashed #1B3A2D; border-radius:8px; padding:6px 8px; }
+.btn-confirmar-agregar { margin-top:8px; width:100%; height:40px; background:#1B3A2D; color:white; border-radius:10px; font-weight:900; text-transform:uppercase; cursor:pointer; border:none; }
+.btn-cancelar-agregar { margin-top:6px; width:100%; height:36px; background:#FFFBF2; border:2px solid #1B3A2D; border-radius:10px; font-weight:900; cursor:pointer; }
+.metodo-pago { margin-top:10px; background:#FFF8D6; border:2px solid #1B3A2D; border-radius:10px; padding:8px; }
+.metodo-pago label { font-size:10px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+.metodo-pago select { width:100%; height:38px; border:2.5px solid #1B3A2D; border-radius:8px; font-weight:800; padding:0 8px; margin-top:4px; background:white; }
+.fiado-box { display:none; margin-top:10px; background:#E0F2FE; border:2.5px solid #1B3A2D; border-radius:10px; padding:10px; }
+.fiado-box label { font-size:10px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#1B3A2D; }
+.fiado-box select { width:100%; height:42px; border:2.5px solid #1B3A2D; border-radius:8px; font-weight:800; padding:0 8px; margin-top:6px; background:white; }
+.fiado-box input { width:100%; height:38px; border:2px solid #1B3A2D; border-radius:8px; padding:0 8px; margin-top:6px; font-weight:700; background:white; }
+.btn-guardar-fiado { margin-top:8px; width:100%; height:44px; border-radius:10px; border:3px solid #1B3A2D; background:#0284C7; color:white; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.fiado-solo-ticket { margin-top:8px; background:#E0F2FE; border:2px dashed #0284C7; border-radius:10px; padding:8px; font-size:11px; font-weight:900; color:#0C4A6E; text-align:center; }
+.ticket-fiado { display:none; background:#0284C7; color:white; text-align:center; font-weight:900; padding:10px; border-radius:8px; margin-bottom:10px; font-size:15px; letter-spacing:.05em; }
+.alerta-pendiente { margin-top:8px; background:#FFE4E4; border:2px solid #EF4444; color:#B91C1C; border-radius:10px; padding:8px; font-size:11px; font-weight:900; text-align:center; }
+.toast-backdrop { display:none; position:fixed; inset:0; background:rgba(27,58,45,.55); z-index:299; }
+.toast-backdrop.show { display:block; }
+.toast-cocina { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(.9); z-index:300; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0px #1B3A2D; padding:24px 28px; text-align:center; max-width:90vw; width:380px; cursor:pointer; }
+.toast-cocina.show { display:block; animation:popCocina .25s ease forwards; }
+@keyframes popCocina { from { transform:translate(-50%,-50%) scale(.85); opacity:0; } to { transform:translate(-50%,-50%) scale(1); opacity:1; } }
+.toast-cocina .emoji { font-size:48px; line-height:1; }
+.toast-cocina .titulo { font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:900; color:#1B3A2D; text-transform:uppercase; margin-top:6px; }
+.toast-cocina .detalle { font-size:13px; font-weight:700; color:#3D4F3D; margin-top:8px; line-height:1.6; }
+@media print {
+  body * { visibility: hidden; }
+  #ticketParaImprimir, #ticketParaImprimir * { visibility: visible; }
+  #ticketParaImprimir { position:absolute; left:0; top:0; width:100%; border:none; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo"><b>SAVANNA</b> MESERO • RESTAURANT</div>
+  <div class="header-right">
+    <div class="user-badge">MESERO "{{ usuario|default:"mesero1" }}"</div>
+    <button class="btn-mesas" id="btnVerMesas">MESAS</button>
+    <a href="/login/" class="btn-logout">Cerrar Sesión ✕</a>
+  </div>
+</div>
+<div class="layout">
+  <div class="cats">
+    <button class="cat active" data-cat="todos"><span>🍽</span>Todos</button>
+    <button class="cat" data-cat="burgers"><span>🍔</span>Burgers</button>
+    <button class="cat" data-cat="carnes"><span>🥩</span>Carnes</button>
+    <button class="cat" data-cat="ensaladas"><span>🥗</span>Ensaladas</button>
+    <button class="cat" data-cat="agregados"><span>🍟</span>Agregados</button>
+    <button class="cat" data-cat="postres"><span>🍦</span>Postres</button>
+    <button class="cat" data-cat="bebidas"><span>🥤</span>Bebidas</button>
+    <button class="cat safari" data-cat="entretencion"><span>🦁</span>Felinos / Safari</button>
+  </div>
+  <div class="catalog">
+    <h2 id="catTitle">🍽 Menú Restaurant Parque Safari</h2>
+    <input type="text" id="buscarProductos" class="buscar" placeholder="🔍 Buscar producto inteligente... ej: ensa, burger, papas">
+    <div class="grid" id="gridProductos">
+      {% for p in productos %}
+      {% if p.categoria|lower != 'peluches' and p.categoria|lower != 'heladeria' and p.categoria|lower != 'heladería' and p.nombre|lower != 'entrada general' and 'entrada' not in p.nombre|lower %}
+      <div class="prod {% if p.categoria == 'Entretencion' %}entretencion{% endif %}" data-cat="{{ p.categoria|lower }}" data-name="{{ p.nombre }}" data-price="{{ p.precio }}">
+        <img class="prod-foto" src="" alt="{{ p.nombre }}" data-nombre="{{ p.nombre }}" data-foto="{% if p.foto %}{{ p.foto.url }}{% endif %}"><div class="no-foto" style="display:none;">🦁</div>
+        <div class="info"><div style="font-size:10px;font-weight:900;color:#888;text-transform:uppercase;">{{ p.categoria }}{% if p.categoria == 'Entretencion' %} • SE VENDE ACÁ{% endif %}</div><div class="name">{{ p.nombre }}</div><div class="price">{% if p.precio == 0 %}GRATIS{% else %}${{ p.precio }}{% endif %}</div></div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  <div class="pedido">
+    <h3>Pedido • Mesa <span id="mesaActiva">A2</span></h3>
+    <div style="font-size:10px; font-weight:900; color:#6B5A45; margin-top:10px; letter-spacing:.1em;">MESAS A1 - H7 • 🔒 = OCUPADA CON PEDIDO</div>
+    <input type="text" id="buscarMesas" class="buscar buscar-mesas" placeholder="Buscar mesa">
+    <div class="mesa-select" id="mesaSelect"></div>
+    <div class="items" id="itemsPedido"><div style="text-align:center; padding:20px; color:#8A7E6E; font-size:12px; font-weight:700;">Seleccione un producto para agregar al pedido<br><small>(Utilice X para eliminar un producto)</small></div></div>
+    <div class="total"><span>Total</span><span id="totalTxt">$0</span></div>
+    <button class="btn-enviar" id="btnEnviar">Enviar a Cocina →</button>
+    <div style="margin-top:8px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A7E6E; text-align:center;" id="infoMesero">Mesero: {{ usuario|default:"mesero1" }} • Restaurant</div>
+  </div>
+</div>
+<div class="modal" id="modalMesas">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="modal-title">Mesas <em style="color:#C76B1A;">Activas</em> • Contador</div>
+      <button class="btn-cerrar" onclick="document.getElementById('modalMesas').classList.remove('show')">Cerrar ✕</button>
+    </div>
+    <div class="mesas-activas" id="mesasActivasGrid"><div style="grid-column:1/-1; text-align:center; padding:30px; color:#8A7E6E; font-weight:700;">Cargando...</div></div>
+  </div>
+</div>
+<div class="modal" id="modalMover">
+  <div class="modal-box" style="max-width:420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="modal-title" style="font-size:26px;">↔ Mover Mesa</div>
+      <button class="btn-cerrar" onclick="cerrarMoverMesa()">Cerrar ✕</button>
+    </div>
+    <p id="moverOrigenTxt" style="margin-top:12px; font-size:13px; font-weight:700; color:#1B3A2D; line-height:1.5;">Mesa origen: —</p>
+    <label style="display:block; margin-top:12px; font-size:10px; font-weight:900; letter-spacing:.12em; text-transform:uppercase;">Mesa destino libre</label>
+    <select id="moverDestinoSelect" class="mover-select"><option value="">Cargando mesas libres...</option></select>
+    <div id="moverError" class="mover-error"></div>
+    <button id="btnConfirmarMover" class="btn-confirmar-mover" onclick="confirmarMoverMesa()">Confirmar Mover →</button>
+    <p style="margin-top:10px; font-size:11px; font-weight:700; color:#6B5A45; text-align:center;">Se mueve Pedido + Venta + Ticket. La mesa origen queda LIBRE y la destino queda OCUPADA.</p>
+  </div>
+</div>
+<div class="modal" id="modalTicket">
+  <div class="modal-box" style="max-width:420px; text-align:center;">
+    <div id="ticketParaImprimir" style="background:white; padding:20px; border:2px dashed #1B3A2D;">
+      <div id="ticketFiadoMarca" class="ticket-fiado">📝 FIADO</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif; font-size:28px;">🌴 SAVANNA</h2>
+      <p style="font-size:12px; font-weight:700;">Parque Safari - Restaurant</p>
+      <hr style="margin:12px 0;">
+      <div id="ticketContenido" style="text-align:left; font-size:14px; font-weight:700; line-height:1.6;"></div>
+      <hr style="margin:12px 0;">
+      <p style="font-size:11px; font-weight:700;">Gracias por su visita 🦁</p>
+      <p id="ticketEstadoCierre" style="font-size:11px; font-weight:900; color:#1AB37A; margin-top:6px;">✅ PEDIDO CERRADO - MESA LIBERADA</p>
+    </div>
+    <br>
+    <button onclick="window.print()" style="width:100%; height:54px; background:#1B3A2D; color:white; border-radius:12px; font-weight:900; font-size:15px; cursor:pointer; border:3px solid #1B3A2D;">🖨 IMPRIMIR TICKET</button>
+    <button id="btnCerrarTicket" onclick="cerrarTicket()" style="width:100%; height:44px; margin-top:8px; background:#EAB308; border:2.5px solid #1B3A2D; border-radius:12px; font-weight:900; cursor:pointer;">Cerrar Ticket ✓</button>
+  </div>
+</div>
+<div id="toastBackdrop" class="toast-backdrop" onclick="ocultarToastCocina()"></div>
+<div id="toastCocina" class="toast-cocina" onclick="ocultarToastCocina()">
+  <div class="emoji" id="toastCocinaEmoji">🍳</div>
+  <div class="titulo" id="toastCocinaTitulo">Enviado a Cocina</div>
+  <div class="detalle" id="toastCocinaDetalle">Mesa —</div>
+  <div style="margin-top:12px; font-size:11px; font-weight:900; color:#8A7E6E; letter-spacing:.1em;">TAP PARA CERRAR</div>
+</div>
+<script>
+function normalizarNombre(txt){
+  return (txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ñ/g,'n').replace(/[^a-z0-9]/g,'');
+}
+const MAPA_IMAGENES = {
+  'expedition': 'expedition.jpg','safariexpedition': 'expedition.jpg','safariexpedicion': 'expedition.jpg',
+  'felinos': 'felinos.jpg','safarifelinos': 'felinos.jpg',
+  'hervivoros': 'hervivoros.jpg','safarihervivoros': 'hervivoros.jpg','herbivoros': 'hervivoros.jpg','safariherbivoros': 'hervivoros.jpg',
+  'jurassico': 'jurassico.jpg','safarijurassico': 'jurassico.jpg','jurasico': 'jurassico.jpg','safarijurasico': 'jurassico.jpg',
+  'tirolesa': 'tirolesa.jpg','agregadopapas': 'agregadopapas.jpg','agregadosextras': 'agregadopapas.jpg',
+  'celestino': 'celestino.jpg','copahelado': 'copahelado.jpg','copadehelado': 'copahelado.jpg',
+  'costilla': 'costilla.jpg','costillasdecerdo': 'costilla.jpg','ensaladacesar': 'ensaladacesar.jpg','ensaladafresca': 'ensaladafresca.jpg',
+  'filetesalteado': 'fileteSalteado.jpg','filetederessalteadosalwok': 'fileteSalteado.jpg',
+  'jugos': 'jugos.jpg','jugosnaturales': 'jugos.jpg','menuninos': 'menuninos.jpg',
+  'pechugaplancha': 'pechugaplancha.jpg','pechugaalaplancha': 'pechugaplancha.jpg','pechugadepollococinadaalaplancha': 'pechugaplancha.jpg',
+  'plateadavacuno': 'plateadavacuno.jpg','plateadadevacuno': 'plateadavacuno.jpg','safariburguer': 'safariburguer.jpg','safariburger': 'safariburguer.jpg',
+};
+function cargarFoto(img){
+  let nombre = img.dataset.nombre || img.alt || '';
+  let key = normalizarNombre(nombre);
+  let archivo = MAPA_IMAGENES[key];
+  let fotoSubida = img.dataset.foto || '';
+  let candidatos = [];
+  if(fotoSubida) candidatos.push(fotoSubida);
+  if(archivo){
+    let base = archivo.substring(0, archivo.lastIndexOf('.'));
+    candidatos.push('/static/img/productos/' + archivo);
+    candidatos.push('/static/img/productos/' + base + '.png');
+    candidatos.push('/static/img/productos/' + base + '.jpeg');
+    candidatos.push('/static/img/productos/' + base + '.webp');
+    candidatos.push('/media/productos/' + archivo);
+    candidatos.push('/media/img/productos/' + archivo);
+  } else {
+    candidatos.push('/static/img/productos/' + key + '.jpg');
+    candidatos.push('/static/img/productos/' + key + '.png');
+    candidatos.push('/static/img/productos/' + key + '.jpeg');
+    candidatos.push('/static/img/productos/' + key + '.webp');
+  }
+  img.dataset.candidatos = JSON.stringify(candidatos);
+  img.dataset.idx = '0';
+  img.src = candidatos[0];
+  img.onerror = function(){
+    let lista = JSON.parse(this.dataset.candidatos || '[]');
+    let idx = parseInt(this.dataset.idx || '0') + 1;
+    if(idx < lista.length){ this.dataset.idx = String(idx); this.src = lista[idx]; return; }
+    this.style.display='none';
+    if(this.nextElementSibling) this.nextElementSibling.style.display='flex';
+  };
+}
+document.querySelectorAll('.prod-foto').forEach(cargarFoto);
+let meseroActual = "{{ usuario|default:'mesero1' }}";
+let params = new URLSearchParams(window.location.search);
+let mesaDeUrl = params.get('mesa') || "{{ mesa_preseleccionada|default:'A2' }}";
+let mesaActual = mesaDeUrl;
+let carrito = [];
+let total = 0;
+let catActual = 'todos';
+let mesasOcupadasInicial = [{% for m in mesas %}{% if m.estado != 'LIBRE' %}'{{ m.codigo }}',{% endif %}{% endfor %}];
+let mesasBloqueadas = new Set(mesasOcupadasInicial);
+let letras = ['A','B','C','D','E','F','G','H'];
+let contMesas = document.getElementById('mesaSelect');
+let toastCocinaTimer = null;
+let mesaOrigenMover = '';
+let idsMover = '';
+function mostrarToastCocina(detalle, titulo, emoji){
+  let toast = document.getElementById('toastCocina');
+  let backdrop = document.getElementById('toastBackdrop');
+  let detalleEl = document.getElementById('toastCocinaDetalle');
+  let tituloEl = document.getElementById('toastCocinaTitulo');
+  let emojiEl = document.getElementById('toastCocinaEmoji');
+  if(!toast) return;
+  if(detalleEl) detalleEl.innerHTML = detalle || 'Mesa —';
+  if(tituloEl) tituloEl.textContent = titulo || 'Enviado a Cocina';
+  if(emojiEl) emojiEl.textContent = emoji || '🍳';
+  toast.classList.add('show');
+  if(backdrop) backdrop.classList.add('show');
+  clearTimeout(toastCocinaTimer);
+  toastCocinaTimer = setTimeout(ocultarToastCocina, 2600);
+}
+function ocultarToastCocina(){
+  let toast = document.getElementById('toastCocina');
+  let backdrop = document.getElementById('toastBackdrop');
+  if(toast) toast.classList.remove('show');
+  if(backdrop) backdrop.classList.remove('show');
+  clearTimeout(toastCocinaTimer);
+}
+function construirBotonesMesas(){
+  let htmlMesas = '';
+  letras.forEach(l=>{ for(let n=1;n<=7;n++){ let id=l+n; htmlMesas+=`<button class="mesa" data-mesa="${id}">${id}</button>`; } });
+  contMesas.innerHTML = htmlMesas;
+  document.querySelectorAll('#mesaSelect .mesa').forEach(b=>{
+    b.addEventListener('click',()=>{
+      let codigo = b.dataset.mesa;
+      if(mesasBloqueadas.has(codigo)){
+        alert('Mesa ' + codigo + ' ya tiene un pedido. Está bloqueada 🔒\nSi quieres agregar algo, usa "Agregar otro producto" en MESAS.');
+        return;
+      }
+      document.querySelectorAll('#mesaSelect .mesa').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); mesaActual=codigo;
+      document.getElementById('mesaActiva').textContent=mesaActual;
+    });
+  });
+}
+function actualizarBotonesMesas(){
+  document.querySelectorAll('#mesaSelect .mesa').forEach(b=>{
+    let codigo = b.dataset.mesa;
+    if(mesasBloqueadas.has(codigo)){
+      b.classList.add('ocupada'); b.classList.add('bloqueada');
+      b.disabled = true;
+      b.textContent = codigo + ' 🔒';
+      if(codigo === mesaActual) b.classList.remove('active');
+    } else {
+      b.classList.remove('ocupada'); b.classList.remove('bloqueada');
+      b.disabled = false;
+      b.textContent = codigo;
+      if(codigo === mesaActual) b.classList.add('active');
+      else b.classList.remove('active');
+    }
+  });
+  document.getElementById('mesaActiva').textContent = mesaActual;
+}
+function bloquearMesa(codigo){ mesasBloqueadas.add(codigo); actualizarBotonesMesas(); }
+function desbloquearMesa(codigo){ mesasBloqueadas.delete(codigo); actualizarBotonesMesas(); }
+function buscarProximaMesaLibre(){
+  for(let l of letras){ for(let n=1;n<=7;n++){ let id=l+n; if(!mesasBloqueadas.has(id)) return id; } }
+  return null;
+}
+construirBotonesMesas();
+if(mesasBloqueadas.has(mesaActual)){
+  let libre = buscarProximaMesaLibre();
+  if(libre) mesaActual = libre;
+}
+actualizarBotonesMesas();
+async function sincronizarBloqueo(){
+  try{
+    let r = await fetch('/api/pedidos-activos/');
+    let d = await r.json();
+    if(d.pedidos){
+      let mesasConPedido = new Set(d.pedidos.map(p => p.mesa));
+      mesasBloqueadas = mesasConPedido;
+      if(mesasBloqueadas.has(mesaActual) && carrito.length === 0){
+        let libre = buscarProximaMesaLibre();
+        if(libre) mesaActual = libre;
+      }
+      actualizarBotonesMesas();
+    }
+  }catch(e){}
+}
+sincronizarBloqueo();
+document.getElementById('buscarMesas').addEventListener('input', function(){
+  let q = normalizarNombre(this.value.trim());
+  document.querySelectorAll('#mesaSelect .mesa').forEach(m=>{
+    let codigo = normalizarNombre(m.dataset.mesa);
+    m.style.display = (!q || codigo.includes(q)) ? '' : 'none';
+  });
+});
+function filtrarProductos(){
+  let q = normalizarNombre(document.getElementById('buscarProductos').value.trim());
+  document.querySelectorAll('.prod').forEach(p=>{
+    let nombre = normalizarNombre(p.dataset.name || '');
+    let cat = normalizarNombre(p.dataset.cat || '');
+    let coincideCat = (catActual==='todos' || cat===normalizarNombre(catActual));
+    let coincideBuscar = (!q || nombre.includes(q) || cat.includes(q));
+    p.style.display = (coincideCat && coincideBuscar) ? 'block' : 'none';
+  });
+}
+document.getElementById('buscarProductos').addEventListener('input', filtrarProductos);
+document.querySelectorAll('.cat').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    catActual = b.dataset.cat;
+    document.getElementById('catTitle').textContent=b.textContent+' • Catálogo';
+    filtrarProductos();
+  });
+});
+document.querySelectorAll('.prod').forEach(p=>{
+  p.addEventListener('click',()=>{
+    let nombre=p.dataset.name; let precio=parseInt(p.dataset.price);
+    let existe = carrito.find(x=>x.nombre===nombre);
+    if(existe) existe.cantidad += 1;
+    else carrito.push({nombre, precio, cantidad:1});
+    renderCarrito();
+  });
+});
+function renderCarrito(){
+  let cont=document.getElementById('itemsPedido');
+  total = carrito.reduce((s,it)=>s + it.precio*it.cantidad, 0);
+  if(carrito.length===0){ cont.innerHTML='<div style="text-align:center; padding:20px; color:#8A7E6E; font-size:12px; font-weight:700;">Seleccione un producto para agregar al pedido<br><small>(Utilice X para eliminar un producto)</small></div>'; }
+  else{ cont.innerHTML=carrito.map((it,i)=>`<div class="item"><span style="flex:1;"><b>${it.cantidad}x</b> ${it.nombre} — $${(it.precio*it.cantidad).toLocaleString('es-CL')}</span><button onclick="cambiarCant(${i},1)" style="width:22px;height:22px;border-radius:50%;border:2px solid #1B3A2D;background:#EAB308;font-weight:900;cursor:pointer;">+</button><button onclick="cambiarCant(${i},-1)" style="width:22px;height:22px;border-radius:50%;border:2px solid #1B3A2D;background:#FFFBF2;font-weight:900;cursor:pointer;">-</button><button class="del" onclick="eliminarItem(${i})">✕</button></div>`).join(''); }
+  document.getElementById('totalTxt').textContent='$'+total.toLocaleString('es-CL');
+}
+function cambiarCant(i,d){ carrito[i].cantidad+=d; if(carrito[i].cantidad<=0) carrito.splice(i,1); renderCarrito(); }
+function eliminarItem(i){ carrito.splice(i,1); renderCarrito(); }
+document.getElementById('btnEnviar').addEventListener('click', async ()=>{
+  if(carrito.length===0){ alert('Seleccione productos para enviar el pedido.'); return; }
+  if(mesasBloqueadas.has(mesaActual)){
+    alert('Mesa ' + mesaActual + ' ya tiene un pedido. Está bloqueada 🔒\nUsa "Agregar otro producto" en MESAS para sumarle algo.');
+    return;
+  }
+  let mesaEnviada = mesaActual;
+  let resumenEnviado = carrito.map(it => `${it.cantidad}x ${it.nombre}`).join('<br>');
+  let totalEnviado = total;
+  let resp = await fetch('/api/crear-venta/', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({mesa: mesaEnviada, items: carrito, total: total})});
+  let data = await resp.json().catch(()=>({ok:true}));
+  carrito=[]; renderCarrito();
+  bloquearMesa(mesaEnviada);
+  let libre = buscarProximaMesaLibre();
+  if(libre){ mesaActual = libre; actualizarBotonesMesas(); }
+  ultimoEstadoMesas = '';
+  mostrarToastCocina(`Mesa <b>${mesaEnviada}</b><br>${resumenEnviado}<br>Total <b>$${totalEnviado.toLocaleString('es-CL')}</b>`);
+});
+function normalizarEstado(raw){
+  let r = (raw || 'PENDIENTE').toString().toUpperCase();
+  if(r.includes('PAGADO')) return 'PAGADO';
+  if(r.includes('SERVIDO')) return 'SERVIDO';
+  if(r.includes('LISTO') || r.includes('TERMINO') || r.includes('TERMINADO') || r.includes('TERMINADA')) return 'LISTO';
+  if(r.includes('PREPARANDO') || r.includes('TOMO') || r.includes('EN COCINA') || r.includes('EN PREPARACION')) return 'PREPARANDO';
+  return 'PENDIENTE';
+}
+function partesDeItems(items){
+  if(!items) return [];
+  let texto = items;
+  if(Array.isArray(items)) texto = items.map(x => typeof x === 'string' ? x : (x.cantidad ? x.cantidad + 'x ' + x.nombre : x.nombre || JSON.stringify(x))).join(', ');
+  texto = String(texto).replace(/<br\s*\/?>/gi, ',').replace(/<[^>]+>/g, '');
+  return texto.split(/,|\n/).map(s => s.trim()).filter(Boolean);
+}
+let productosDisponibles = [
+  {% for p in productos %}
+  {% if p.categoria|lower != 'peluches' and p.categoria|lower != 'heladeria' and p.categoria|lower != 'heladería' and p.nombre|lower != 'entrada general' and 'entrada' not in p.nombre|lower %}
+  {nombre: "{{ p.nombre|escapejs }}", precio: {{ p.precio }} },
+  {% endif %}
+  {% endfor %}
+];
+let trabajadoresDisponibles = [
+  {% for t in trabajadores %}
+  {id: "{{ t.id }}", nombre: "{{ t.nombre|escapejs }}{% if t.apellido %} {{ t.apellido|escapejs }}{% endif %}", rut: "{{ t.rut|default:''|escapejs }}"},
+  {% endfor %}
+  {% for u in usuarios_trabajadores %}
+  {id: "{{ u.id }}", nombre: "{{ u.username|escapejs }}", rut: "{{ u.rut|default:''|escapejs }}"},
+  {% endfor %}
+];
+async function cargarTrabajadores(){
+  if(trabajadoresDisponibles.length > 0) return;
+  try{
+    let r = await fetch('/api/trabajadores/');
+    let d = await r.json();
+    let lista = d.trabajadores || d.usuarios || d.data || d;
+    if(Array.isArray(lista) && lista.length){
+      trabajadoresDisponibles = lista.map(x => ({id: x.id || x.pk || x.username, nombre: x.nombre || x.name || x.username || (x.first_name + ' ' + x.last_name), rut: x.rut || x.RUT || ''}));
+    }
+  }catch(e){}
+}
+cargarTrabajadores();
+function opcionesTrabajadores(){
+  if(trabajadoresDisponibles.length === 0){
+    return `<option value="">— No hay trabajadores registrados —</option>`;
+  }
+  return `<option value="">— Elige trabajador —</option>` + trabajadoresDisponibles.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
+}
+function getPendientes(id){
+  try{
+    let arr = JSON.parse(localStorage.getItem('pendientes_' + id) || '[]');
+    return arr.map(x => ({...x, servido: !!x.servido}));
+  }catch(e){ return []; }
+}
+function setPendientes(id, arr){ localStorage.setItem('pendientes_' + id, JSON.stringify(arr)); }
+function filtrarAgregar(id){
+  let input = document.getElementById('buscar-agregar-' + id);
+  let box = document.getElementById('sug-' + id);
+  if(!input || !box) return;
+  let q = normalizarNombre(input.value.trim());
+  if(!q || q.length < 2){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  let resultados = productosDisponibles.filter(p => {
+    let n = normalizarNombre(p.nombre);
+    return n.includes(q);
+  }).slice(0, 5);
+  if(resultados.length === 0){
+    box.innerHTML = '<div class="sugerencia">Sin resultados para "' + input.value + '"</div>';
+    box.style.display = 'block';
+    return;
+  }
+  box.innerHTML = resultados.map(p => `<div class="sugerencia" onclick="seleccionarAgregar(${id}, '${p.nombre.replace(/'/g, "\\'")}', ${p.precio})"><span>${p.nombre}</span><b>$${p.precio.toLocaleString('es-CL')}</b></div>`).join('');
+  box.style.display = 'block';
+}
+function seleccionarAgregar(id, nombre, precio){
+  let input = document.getElementById('buscar-agregar-' + id);
+  let box = document.getElementById('sug-' + id);
+  let hidden = document.getElementById('sel-prod-' + id);
+  let txt = document.getElementById('sel-txt-' + id);
+  if(input) input.value = nombre;
+  if(hidden){ hidden.value = nombre; hidden.dataset.precio = precio; }
+  if(txt) txt.innerHTML = '<b>' + nombre + '</b> — $' + precio.toLocaleString('es-CL');
+  if(box) box.style.display = 'none';
+}
+function marcarPendienteServido(pedidoId, idx){
+  let arr = getPendientes(pedidoId);
+  if(!arr[idx]) return;
+  arr[idx].servido = true;
+  setPendientes(pedidoId, arr);
+  ultimoEstadoMesas = '';
+  cargarMesasActivas();
+}
+function actualizarFiadoPreview(id){
+  let sel = document.getElementById('trabajador-' + id);
+  let manual = document.getElementById('trabajador-manual-' + id);
+  let rutEl = document.getElementById('trabajador-rut-' + id);
+  let nombreEl = document.getElementById('fiado-nombre-' + id);
+  let rutPrev = document.getElementById('fiado-rut-' + id);
+  if(sel && sel.value){
+    let t = trabajadoresDisponibles.find(x => String(x.id) === String(sel.value));
+    if(t && t.rut && rutEl) rutEl.value = t.rut;
+    if(manual) manual.value = '';
+  }
+  let nombre = '—';
+  if(manual && manual.value.trim()) nombre = manual.value.trim();
+  else if(sel && sel.value) nombre = sel.options[sel.selectedIndex].text;
+  if(nombreEl) nombreEl.textContent = nombre;
+  if(rutPrev) rutPrev.textContent = (rutEl && rutEl.value.trim()) ? rutEl.value.trim() : '—';
+}
+function datosFiado(id){
+  let selT = document.getElementById('trabajador-' + id);
+  let inputManual = document.getElementById('trabajador-manual-' + id);
+  let inputRut = document.getElementById('trabajador-rut-' + id);
+  let trabajadorId = '';
+  let trabajadorNombre = '';
+  let trabajadorRut = inputRut ? inputRut.value.trim() : '';
+  if(inputManual && inputManual.value.trim()){
+    trabajadorNombre = inputManual.value.trim();
+    trabajadorId = '';
+  } else if(selT && selT.value){
+    trabajadorId = selT.value;
+    trabajadorNombre = selT.options[selT.selectedIndex].text;
+  }
+  return {trabajadorId, trabajadorNombre, trabajadorRut};
+}
+function onCambioPago(id){
+  let sel = document.getElementById('pago-' + id);
+  if(!sel) return;
+  let card = sel.closest('.mesa-card');
+  let esFiado = sel.value === 'FIADO';
+  let btnPagado = document.getElementById('btn-pagado-' + id);
+  let box = document.getElementById('fiado-' + id);
+  let btnAgregar = card ? card.querySelector('.btn-agregar') : null;
+  let boxAgregar = document.getElementById('agregar-' + id);
+  let btnTicket = card ? card.querySelector('.btn-ticket') : null;
+  if(btnPagado) btnPagado.style.display = esFiado ? 'none' : '';
+  if(box) box.style.display = esFiado ? 'block' : 'none';
+  if(btnAgregar) btnAgregar.style.display = esFiado ? 'none' : '';
+  if(boxAgregar) boxAgregar.style.display = 'none';
+  if(btnTicket){
+    btnTicket.style.display = '';
+    btnTicket.textContent = esFiado ? 'Generar Ticket y Cerrar' : 'Generar Ticket';
+  }
+  if(esFiado){
+    actualizarFiadoPreview(id);
+    if(trabajadoresDisponibles.length === 0){
+      cargarTrabajadores().then(() => {
+        let selT = document.getElementById('trabajador-' + id);
+        if(selT) selT.innerHTML = opcionesTrabajadores();
+      });
+    }
+  }
+}
+async function guardarFiado(id, mesa){
+  let f = datosFiado(id);
+  if(!f.trabajadorNombre){
+    alert('Elige un trabajador para el fiado.');
+    return;
+  }
+  if(!f.trabajadorRut){
+    alert('Ingresa el RUT del trabajador para el Fiado.');
+    return;
+  }
+  let card = document.querySelector(`.mesa-card[data-ids*="${id}"]`);
+  let ids = (card && card.dataset.ids ? card.dataset.ids.split(',') : [String(id)]);
+  let totalTxt = card ? card.querySelector('.lista b').textContent : '';
+  let payload = {pedido_id: id, trabajador: f.trabajadorId, trabajador_nombre: f.trabajadorNombre, trabajador_id: f.trabajadorId, trabajador_rut: f.trabajadorRut, rut: f.trabajadorRut, rut_trabajador: f.trabajadorRut, mesa: mesa, tipo_pago: 'FIADO', total: totalTxt};
+  try{
+    let r1 = await fetch(`/api/pedido/${id}/fiado/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    let ok1 = false;
+    try{ let d1 = await r1.json(); ok1 = r1.ok && (d1.ok !== false); }catch(e){ ok1 = r1.ok; }
+    if(!ok1){
+      await fetch(`/api/guardar-fiado/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    }
+    for(let pid of ids){
+      try{ await fetch(`/api/pedido/${pid}/pagado/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tipo_pago: 'FIADO', trabajador: f.trabajadorId, trabajador_nombre: f.trabajadorNombre, trabajador_rut: f.trabajadorRut, rut: f.trabajadorRut, rut_trabajador: f.trabajadorRut})}); }catch(e){}
+    }
+  }catch(e){}
+  localStorage.removeItem('pendientes_' + id);
+  desbloquearMesa(mesa);
+  alert(`Guardado en Fiado para ${f.trabajadorNombre}.\nMesa ${mesa} - ${totalTxt} quedó en fiados.`);
+  ultimoEstadoMesas = '';
+  await cargarMesasActivas();
+}
+function abrirMoverMesa(mesaOrigen, idsStr){
+  mesaOrigenMover = mesaOrigen;
+  idsMover = idsStr || '';
+  let txt = document.getElementById('moverOrigenTxt');
+  if(txt) txt.innerHTML = 'Mesa origen: <b>' + mesaOrigen + '</b> • Se moverá todo el pedido, venta y ticket a la mesa destino.';
+  let err = document.getElementById('moverError');
+  if(err) err.textContent = '';
+  document.getElementById('modalMover').classList.add('show');
+  cargarMesasLibresParaMover();
+}
+function cerrarMoverMesa(){
+  document.getElementById('modalMover').classList.remove('show');
+}
+async function cargarMesasLibresParaMover(){
+  let sel = document.getElementById('moverDestinoSelect');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">Cargando mesas libres...</option>';
+  try{
+    let r = await fetch('/api/mesas-libres/');
+    let d = await r.json();
+    let lista = d.mesas || d.data || [];
+    lista = lista.filter(m => (m.codigo || m) !== mesaOrigenMover);
+    if(lista.length === 0){
+      let fallback = [];
+      letras.forEach(l=>{ for(let n=1;n<=7;n++){ let id=l+n; if(id !== mesaOrigenMover && !mesasBloqueadas.has(id)) fallback.push({codigo:id}); } });
+      lista = fallback;
+    }
+    if(lista.length === 0){ sel.innerHTML = '<option value="">No hay mesas libres</option>'; return; }
+    sel.innerHTML = '<option value="">— Elige mesa destino libre —</option>' + lista.map(m => { let cod = m.codigo || m; return `<option value="${cod}">${cod}</option>`; }).join('');
+  }catch(e){
+    let fallback = [];
+    letras.forEach(l=>{ for(let n=1;n<=7;n++){ let id=l+n; if(id !== mesaOrigenMover && !mesasBloqueadas.has(id)) fallback.push(id); } });
+    sel.innerHTML = '<option value="">— Elige mesa destino libre —</option>' + fallback.map(cod => `<option value="${cod}">${cod}</option>`).join('');
+  }
+}
+async function confirmarMoverMesa(){
+  let sel = document.getElementById('moverDestinoSelect');
+  let destino = sel ? sel.value : '';
+  let err = document.getElementById('moverError');
+  if(!destino){ if(err) err.textContent = 'Elige una mesa destino libre.'; return; }
+  if(destino === mesaOrigenMover){ if(err) err.textContent = 'La mesa origen y destino son la misma.'; return; }
+  let btn = document.getElementById('btnConfirmarMover');
+  if(btn){ btn.disabled = true; btn.textContent = 'Moviendo...'; }
+  try{
+    let r = await fetch('/api/reasignar-mesa/', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({origen: mesaOrigenMover, destino: destino})});
+    let d = await r.json();
+    if(!d.ok){ if(err) err.textContent = d.error || 'No se pudo mover la mesa.'; if(btn){ btn.disabled = false; btn.textContent = 'Confirmar Mover →'; } return; }
+    cerrarMoverMesa();
+    desbloquearMesa(mesaOrigenMover);
+    bloquearMesa(destino);
+    if(mesaActual === mesaOrigenMover){ mesaActual = destino; actualizarBotonesMesas(); }
+    ultimoEstadoMesas = '';
+    mostrarToastCocina(`Mesa <b>${mesaOrigenMover}</b> → <b>${destino}</b><br>Pedido, venta y ticket movidos`, 'Mesa Movida', '↔');
+    await cargarMesasActivas();
+  }catch(e){ if(err) err.textContent = 'Error de conexión al mover.'; }
+  if(btn){ btn.disabled = false; btn.textContent = 'Confirmar Mover →'; }
+}
+let estaCargandoMesas = false;
+let ultimoEstadoMesas = '';
+async function cargarMesasActivas(){
+  if(estaCargandoMesas) return;
+  estaCargandoMesas = true;
+  try{
+    let r = await fetch('/api/pedidos-activos/');
+    let d = await r.json();
+    let grid = document.getElementById('mesasActivasGrid');
+    if(!d.pedidos || d.pedidos.length===0){
+      ultimoEstadoMesas = 'vacio';
+      mesasBloqueadas = new Set();
+      actualizarBotonesMesas();
+      grid.innerHTML='<div style="grid-column:1/-1; text-align:center; padding:30px; color:#8A7E6E; font-weight:700;">No hay pedidos activos.</div>';
+      return;
+    }
+    mesasBloqueadas = new Set(d.pedidos.map(p => p.mesa));
+    actualizarBotonesMesas();
+    let pedidosListos = d.pedidos.filter(p => {
+      let e = normalizarEstado(p.estado);
+      return e === 'LISTO' || e === 'SERVIDO';
+    });
+    if(pedidosListos.length === 0){
+      ultimoEstadoMesas = 'en-cocina';
+      grid.innerHTML='<div style="grid-column:1/-1; text-align:center; padding:30px; color:#8A7E6E; font-weight:700;">Pedido en cocina.<br>Cuando el cocinero lo deje en LISTO aparece acá para servir.</div>';
+      return;
+    }
+    let gruposMap = {};
+    pedidosListos.forEach(p => {
+      if(!gruposMap[p.mesa]) gruposMap[p.mesa] = [];
+      gruposMap[p.mesa].push(p);
+    });
+    let grupos = Object.values(gruposMap);
+    let firma = JSON.stringify(d.pedidos.map(p=>({id:p.id, estado:p.estado, tiempo_servido:p.tiempo_servido, total:p.total, items:p.items, pend: getPendientes(p.id)})));
+    if(firma === ultimoEstadoMesas){
+      actualizarTimersModal();
+      return;
+    }
+    ultimoEstadoMesas = firma;
+    grid.innerHTML = grupos.map(grupo => {
+      grupo.sort((a,b) => a.id - b.id);
+      let main = grupo[0];
+      let ids = grupo.map(p => p.id).join(',');
+      let totalBackend = grupo.reduce((s,p) => s + (p.total || 0), 0);
+      let todasPartes = [];
+      grupo.forEach(p => { todasPartes = todasPartes.concat(partesDeItems(p.items)); });
+      let pendientes = getPendientes(main.id);
+      let totalPendiente = pendientes.reduce((s, it) => s + it.precio * it.cantidad, 0);
+      let totalFinal = totalBackend + totalPendiente;
+      let est = 'SERVIDO';
+      if(grupo.some(p => normalizarEstado(p.estado) === 'PENDIENTE')) est = 'PENDIENTE';
+      else if(grupo.some(p => normalizarEstado(p.estado) === 'PREPARANDO')) est = 'PREPARANDO';
+      else if(grupo.some(p => normalizarEstado(p.estado) === 'LISTO')) est = 'LISTO';
+      else est = 'SERVIDO';
+      let estadoTxt = est==='PENDIENTE' ? 'PENDIENTE - Esperando cocina' : est==='PREPARANDO' ? 'PREPARANDO en cocina' : est==='LISTO' ? 'LISTO - A servir' : est==='SERVIDO' ? 'SERVIDO' : est==='PAGADO' ? 'PAGADO' : est;
+      let tiempoTxt = main.tiempo_servido ? `Servido en ${main.tiempo_servido} minutos` : '';
+      let orden = ['PENDIENTE','PREPARANDO','LISTO','SERVIDO'];
+      let idx = orden.indexOf(est);
+      if(idx === -1) idx = 0;
+      let listaBase = todasPartes.length ? '<ul>' + todasPartes.map(t => `<li><span>${t}</span></li>`).join('') + '</ul>' : '<div>Sin detalle</div>';
+      let listaPendientes = pendientes.length > 0 ? '<ul>' + pendientes.map((it, pi) => {
+        if(it.servido){
+          return `<li class="pendiente-servido"><span>${it.cantidad}x ${it.nombre} — $${(it.precio*it.cantidad).toLocaleString('es-CL')}</span><span class="badge-servido">✓ SERVIDO</span></li>`;
+        } else {
+          return `<li class="pendiente"><span>${it.cantidad}x ${it.nombre} — $${(it.precio*it.cantidad).toLocaleString('es-CL')}</span><span style="display:flex;gap:6px;align-items:center;"><span class="badge-pendiente">PENDIENTE</span><button class="btn-mini-servido" onclick="marcarPendienteServido(${main.id}, ${pi})">Servido ✓</button></span></li>`;
+        }
+      }).join('') + '</ul>' : '';
+      let tienePendienteSinServir = pendientes.some(it => !it.servido);
+      let bloqueAlerta = tienePendienteSinServir ? `<div class="alerta-pendiente">⚠ Tienes ${pendientes.filter(x=>!x.servido).length} producto(s) pendiente(s) por servir — no puedes cobrar todavía</div>` : '';
+      let bloqueServido = '';
+      if(est === 'SERVIDO'){
+        bloqueServido = `
+          ${bloqueAlerta}
+          <button class="btn-agregar" onclick="toggleAgregar(${main.id}, this)">+ Agregar otro producto</button>
+          <div class="agregar-box" id="agregar-${main.id}">
+            <label>🔍 Buscador inteligente - escribe para buscar</label>
+            <input type="text" id="buscar-agregar-${main.id}" placeholder="Ej: ensa, burger, papas..." oninput="filtrarAgregar(${main.id})" autocomplete="off">
+            <div class="sugerencias" id="sug-${main.id}"></div>
+            <input type="hidden" id="sel-prod-${main.id}" value="">
+            <div class="seleccionado">Seleccionado: <span id="sel-txt-${main.id}">Ninguno — escribe y elige de la lista</span></div>
+            <label>Cantidad</label>
+            <input type="number" id="cant-prod-${main.id}" value="1" min="1" max="20">
+            <button class="btn-confirmar-agregar" onclick="confirmarAgregar(${main.id}, '${main.mesa}')">Enviar a Cocina →</button>
+            <button class="btn-cancelar-agregar" onclick="toggleAgregar(${main.id}, null)">Cancelar</button>
+          </div>
+          <div class="metodo-pago">
+            <label>Método de pago</label>
+            <select id="pago-${main.id}" onchange="onCambioPago(${main.id})">
+              <option value="EFECTIVO">💵 Efectivo</option>
+              <option value="DEBITO">💳 Débito</option>
+              <option value="CREDITO">💳 Crédito</option>
+              <option value="TRANSFERENCIA">🏦 Transferencia</option>
+              <option value="FIADO">📝 Fiado</option>
+            </select>
+          </div>
+          <div class="fiado-box" id="fiado-${main.id}">
+            <label>📝 Fiado para — Trabajadores registrados por el admin</label>
+            <select id="trabajador-${main.id}" onchange="actualizarFiadoPreview(${main.id})">${opcionesTrabajadores()}</select>
+            <input type="text" id="trabajador-manual-${main.id}" placeholder="O escribe el nombre si no está en la lista..." oninput="actualizarFiadoPreview(${main.id})">
+            <label style="margin-top:8px;display:block;">RUT trabajador *</label>
+            <input type="text" id="trabajador-rut-${main.id}" placeholder="RUT Ej: 12.345.678-9" autocomplete="off" oninput="actualizarFiadoPreview(${main.id})">
+            <div style="font-size:10px; margin-top:6px; color:#334155; font-weight:700;">Se guardará en Fiados como: Fiado para <span id="fiado-nombre-${main.id}">—</span> • RUT: <span id="fiado-rut-${main.id}">—</span></div>
+            <div class="fiado-solo-ticket">Con FIADO solo queda Generar Ticket y Cerrar, no se paga ahora porque es fiado</div>
+          </div>
+        `;
+      }
+      return `<div class="mesa-card" data-ids="${ids}" data-mesa="${main.mesa}">
+        <h4>Mesa ${main.mesa} <span style="font-size:11px;color:#6B5A45;">${main.mesero}</span></h4>
+        <div class="timer" data-creado="${main.creado_ts}" data-servido="${main.tiempo_servido||''}">${main.tiempo_servido || '00:00'}</div>
+        <div class="lista">${listaBase}${listaPendientes}<br><b>Total $${totalFinal.toLocaleString('es-CL')}</b>${pendientes.length ? ` <span style="color:#EF4444; font-size:10px;">(incluye $${totalPendiente.toLocaleString('es-CL')} agregado)</span>` : ''}</div>
+        <div class="barra">
+          <div style="font-weight:900;font-size:13px;">${estadoTxt}</div>
+          <div style="font-weight:900;color:#1AB37A;">${tiempoTxt}</div>
+          <div class="pasos">
+            <span class="${idx>=0?'on':''}">PENDIENTE</span><span>→</span>
+            <span class="${idx>=1?'on':''}">PREPARANDO</span><span>→</span>
+            <span class="${idx>=2?'on':''}">LISTO</span><span>→</span>
+            <span class="${idx>=3?'on':''}">SERVIDO</span>
+          </div>
+        </div>
+        ${est!=='SERVIDO' && est!=='PAGADO' ? `<button class="btn-servido" onclick="servido(${main.id}, this)">Servido</button>` : ''}
+        ${est==='SERVIDO' ? `${bloqueServido}<button class="btn-ticket" ${tienePendienteSinServir ? 'disabled' : ''} onclick="generarTicket(${main.id}, this)">${tienePendienteSinServir ? 'Ticket bloqueado — falta servir' : 'Generar Ticket'}</button><button class="btn-pagado" id="btn-pagado-${main.id}" ${tienePendienteSinServir ? 'disabled' : ''} onclick="pagado(${main.id},'${main.mesa}')">${tienePendienteSinServir ? 'Pagado bloqueado — falta servir' : 'Pagado - Guardar Pedido'}</button>` : ''}
+        <button class="btn-mover" onclick="abrirMoverMesa('${main.mesa}', '${ids}')">↔ Mover Mesa</button>
+      </div>`;
+    }).join('');
+    actualizarTimersModal();
+  }catch(e){
+  }finally{
+    estaCargandoMesas = false;
+  }
+}
+function toggleAgregar(id, btn){
+  let box = document.getElementById('agregar-' + id);
+  if(!box) return;
+  let visible = box.style.display === 'block';
+  box.style.display = visible ? 'none' : 'block';
+  if(btn) btn.textContent = visible ? '+ Agregar otro producto' : 'Cerrar agregar';
+  if(!visible){
+    let input = document.getElementById('buscar-agregar-' + id);
+    if(input) setTimeout(()=>input.focus(), 100);
+  }
+}
+async function confirmarAgregar(id, mesa){
+  let hidden = document.getElementById('sel-prod-' + id);
+  let cantEl = document.getElementById('cant-prod-' + id);
+  let input = document.getElementById('buscar-agregar-' + id);
+  if(!hidden || !hidden.value){
+    alert('Busca y elige un producto primero. Escribe por ejemplo "ensa" y toca el producto.');
+    if(input) input.focus();
+    return;
+  }
+  let nombre = hidden.value;
+  let precio = parseInt(hidden.dataset.precio || '0');
+  let cantidad = parseInt(cantEl.value || '1');
+  if(cantidad < 1) cantidad = 1;
+  let nuevo = {nombre: nombre, precio: precio, cantidad: cantidad, servido: false};
+  let actuales = getPendientes(id);
+  let existe = actuales.find(x => x.nombre === nombre && !x.servido);
+  if(existe) existe.cantidad += cantidad;
+  else actuales.push(nuevo);
+  setPendientes(id, actuales);
+  try{
+    await fetch(`/api/agregar-producto/${id}/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({items: [nuevo], total: precio*cantidad, solo_agregar: true})});
+  }catch(e){}
+  mostrarToastCocina(`Mesa <b>${mesa}</b><br>Agregado: ${cantidad}x ${nombre}<br>Quedó en rojo como PENDIENTE`);
+  ultimoEstadoMesas = '';
+  await cargarMesasActivas();
+}
+function actualizarTimersModal(){
+  document.querySelectorAll('.mesa-card .timer').forEach(el=>{
+    if(el.dataset.servido) return;
+    let creado = parseInt(el.dataset.creado)*1000;
+    let diff = Math.floor((Date.now()-creado)/1000);
+    if(diff<0) diff=0;
+    let m = Math.floor(diff/60).toString().padStart(2,'0');
+    let s = (diff%60).toString().padStart(2,'0');
+    el.textContent = m+':'+s;
+  });
+}
+setInterval(actualizarTimersModal, 1000);
+setInterval(async () => {
+  let modal = document.getElementById('modalMesas');
+  if (modal && modal.classList.contains('show')) {
+    await cargarMesasActivas();
+  }
+}, 3000);
+async function servido(id, btn){
+  let card = btn.closest('.mesa-card');
+  let ids = (card && card.dataset.ids ? card.dataset.ids.split(',') : [String(id)]);
+  let timerTxt = card.querySelector('.timer').textContent;
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+  try{
+    for(let pid of ids){
+      await fetch(`/api/servido/${pid}/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tiempo_servido: timerTxt})});
+    }
+  }catch(e){}
+  ultimoEstadoMesas = '';
+  await cargarMesasActivas();
+}
+function cerrarTicket(){
+  document.getElementById('modalTicket').classList.remove('show');
+  let marca = document.getElementById('ticketFiadoMarca');
+  if(marca) marca.style.display = 'none';
+  ultimoEstadoMesas = '';
+  cargarMesasActivas();
+}
+async function generarTicket(id, btn){
+  if(btn && btn.disabled) return;
+  if(getPendientes(id).some(x => !x.servido)){ alert('No puedes sacar ticket, falta servir el producto agregado.'); return; }
+  let card = btn ? btn.closest('.mesa-card') : document.querySelector(`.mesa-card[data-ids*="${id}"]`);
+  let mesa = card ? card.dataset.mesa : '';
+  let ids = (card && card.dataset.ids ? card.dataset.ids.split(',') : [String(id)]);
+  let pagoSel = document.getElementById('pago-' + id);
+  let tipoPago = pagoSel ? pagoSel.value : 'EFECTIVO';
+  let esFiado = tipoPago === 'FIADO';
+  let trabajadorId = '';
+  let trabajadorNombre = '';
+  let trabajadorRut = '';
+  if(esFiado){
+    let f = datosFiado(id);
+    trabajadorId = f.trabajadorId;
+    trabajadorNombre = f.trabajadorNombre;
+    trabajadorRut = f.trabajadorRut;
+    if(!trabajadorNombre){
+      alert('Elige un trabajador para el Fiado antes de generar el ticket.');
+      return;
+    }
+    if(!trabajadorRut){
+      alert('Ingresa el RUT del trabajador para el Fiado.');
+      return;
+    }
+  }
+  if(btn){ btn.disabled = true; btn.textContent = esFiado ? 'Generando y cerrando...' : 'Generando ticket...'; }
+  let r = await fetch(`/api/generar-ticket/${id}/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tipo_pago: tipoPago, trabajador_nombre: trabajadorNombre, trabajador: trabajadorId, trabajador_rut: trabajadorRut, rut: trabajadorRut, rut_trabajador: trabajadorRut})});
+  let d = await r.json();
+  if(d.ok){
+    let mesaTxt = card ? card.querySelector('h4').textContent : ('Mesa ' + mesa);
+    let listaTxt = card ? card.querySelector('.lista').innerHTML : '';
+    let totalTxt = card ? card.querySelector('.lista b').textContent : '';
+    let totalNum = parseInt((totalTxt || '').replace(/[^0-9]/g, '')) || 0;
+    let marca = document.getElementById('ticketFiadoMarca');
+    if(marca) marca.style.display = esFiado ? 'block' : 'none';
+    let estadoEl = document.getElementById('ticketEstadoCierre');
+    let btnCerrarTicket = document.getElementById('btnCerrarTicket');
+    if(estadoEl){
+      if(esFiado){
+        estadoEl.textContent = '✅ PEDIDO CERRADO - MESA LIBERADA';
+        estadoEl.style.color = '#1AB37A';
+      } else {
+        estadoEl.textContent = '🧾 TICKET GENERADO - MESA SIGUE ACTIVA HASTA MARCAR PAGADO';
+        estadoEl.style.color = '#C76B1A';
+      }
+    }
+    if(btnCerrarTicket) btnCerrarTicket.textContent = esFiado ? 'Cerrar Ticket y terminar ✓' : 'Cerrar Ticket ✓';
+    document.getElementById('ticketContenido').innerHTML = `
+      <p>Ticket: <b>${d.numero}</b></p>
+      <p>${mesaTxt}</p>
+      <p>Mesero: ${meseroActual}</p>
+      <p>Método de pago: <b>${tipoPago}</b>${trabajadorNombre ? ` — Fiado para <b>${trabajadorNombre}</b>${trabajadorRut ? ` • RUT: <b>${trabajadorRut}</b>` : ''}` : ''}</p>
+      <p>Fecha: ${new Date().toLocaleString('es-CL')}</p>
+      <br>
+      <p>${listaTxt}</p>
+      <br>
+      <p style="font-size:20px;">${totalTxt}</p>
+      <p style="font-size:12px; color:#065F46; margin-top:8px;">${esFiado ? `Guardado en Fiado para ${trabajadorNombre} • RUT: ${trabajadorRut}` : 'Ticket generado - falta marcar Pagado para cerrar la mesa'}</p>
+    `;
+    if(esFiado){
+      try{
+        await fetch(`/api/pedido/${id}/fiado/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pedido_id: id, trabajador: trabajadorId, trabajador_nombre: trabajadorNombre, trabajador_rut: trabajadorRut, rut: trabajadorRut, rut_trabajador: trabajadorRut, mesa: mesa, tipo_pago: 'FIADO'})});
+        await fetch(`/api/guardar-fiado/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pedido_id: id, trabajador: trabajadorId, trabajador_nombre: trabajadorNombre, trabajador_rut: trabajadorRut, rut: trabajadorRut, rut_trabajador: trabajadorRut, mesa: mesa, tipo_pago: 'FIADO', total: totalNum, monto: totalNum})});
+        for(let pid of ids){
+          try{ await fetch(`/api/cobrar-mesa/${mesa}/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tipo_pago: tipoPago, trabajador: trabajadorId, trabajador_nombre: trabajadorNombre, trabajador_rut: trabajadorRut, rut: trabajadorRut, rut_trabajador: trabajadorRut})}); }catch(e){}
+          try{ await fetch(`/api/pedido/${pid}/pagado/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tipo_pago: tipoPago, trabajador: trabajadorId, trabajador_nombre: trabajadorNombre, trabajador_rut: trabajadorRut, rut: trabajadorRut, rut_trabajador: trabajadorRut})}); }catch(e){}
+        }
+      }catch(e){}
+      localStorage.removeItem('pendientes_' + id);
+      if(mesa) desbloquearMesa(mesa);
+      document.getElementById('modalTicket').classList.add('show');
+      ultimoEstadoMesas = '';
+      setTimeout(() => { cargarMesasActivas(); }, 300);
+    } else {
+      document.getElementById('modalTicket').classList.add('show');
+      if(btn){ btn.disabled = false; btn.textContent = 'Generar Ticket'; }
+    }
+  } else {
+    alert('Error al generar ticket: ' + (d.error||''));
+    if(btn){ btn.disabled = false; btn.textContent = esFiado ? 'Generar Ticket y Cerrar' : 'Generar Ticket'; }
+  }
+}
+async function pagado(id, mesa){
+  if(getPendientes(id).some(x => !x.servido)){ alert('No puedes cobrar, falta servir el producto agregado.'); return; }
+  let card = document.querySelector(`.mesa-card[data-ids*="${id}"]`);
+  let ids = (card && card.dataset.ids ? card.dataset.ids.split(',') : [String(id)]);
+  let pagoSel = document.getElementById('pago-' + id);
+  let tipoPago = pagoSel ? pagoSel.value : 'EFECTIVO';
+  if(tipoPago === 'FIADO'){
+    generarTicket(id, null);
+    return;
+  }
+  for(let pid of ids){
+    try{
+      await fetch(`/api/cobrar-mesa/${mesa}/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tipo_pago: tipoPago})});
+      await fetch(`/api/pedido/${pid}/pagado/`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tipo_pago: tipoPago})});
+    }catch(e){}
+  }
+  localStorage.removeItem('pendientes_' + id);
+  desbloquearMesa(mesa);
+  mostrarToastCocina(`Mesa <b>${mesa}</b> • ${tipoPago}<br>✅ Mesa liberada`, 'Mesa Pagada', '✅');
+  ultimoEstadoMesas = '';
+  await cargarMesasActivas();
+}
+document.getElementById('btnVerMesas').addEventListener('click', async ()=>{ ultimoEstadoMesas = ''; await cargarMesasActivas(); document.getElementById('modalMesas').classList.add('show'); });
+</script>
+</body>
+</html>

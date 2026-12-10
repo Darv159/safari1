@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savanna - Reportes de Ventas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body { min-height:100vh; background:#F5EFE6; background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px); background-size:24px 24px; font-family:'Inter',sans-serif; padding:20px; }
+.header { max-width:1150px; margin:0 auto 20px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0px #1B3A2D; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:10px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.welcome { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.welcome em{ color:#C76B1A; font-style:normal; }
+.btn-volver { height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center; }
+.btn-print { height:44px; padding:0 18px; border-radius:12px; border:3px solid #1B3A2D; background:#1B3A2D; color:white; font-size:12px; font-weight:900; text-transform:uppercase; cursor:pointer; }
+.stats { max-width:1150px; margin:0 auto 16px auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+.stat { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; padding:16px; box-shadow:4px 4px 0 #1B3A2D; }
+.stat span{ font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#8A7E6E; }
+.stat b{ display:block; font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:900; color:#1B3A2D; margin-top:4px; }
+.buscar { max-width:1150px; margin:0 auto 16px auto; display:block; width:100%; height:46px; border:3px solid #1B3A2D; border-radius:14px; padding:0 14px; font-size:14px; font-weight:700; background:white; outline:none; }
+.filtros { max-width:1150px; margin:0 auto 16px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:16px; padding:16px; display:flex; gap:10px; flex-wrap:wrap; }
+.filtros input, .filtros select{ height:44px; border:2.5px solid #1B3A2D; border-radius:12px; padding:0 12px; font-weight:700; background:white; outline:none; flex:1; min-width:160px; }
+.filtros button{ height:44px; padding:0 20px; border-radius:12px; border:3px solid #1B3A2D; background:#1B3A2D; color:white; font-weight:900; cursor:pointer; text-transform:uppercase; }
+.filtros a{ height:44px; padding:0 16px; border-radius:12px; border:2.5px solid #1B3A2D; background:white; color:#1B3A2D; font-weight:900; text-decoration:none; display:flex; align-items:center; text-transform:uppercase; font-size:12px; }
+.card { max-width:1150px; margin:0 auto 16px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0 #1B3A2D; overflow:hidden; }
+.card h3 { padding:16px 18px; font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; text-transform:uppercase; color:#1B3A2D; border-bottom:2px solid #E8DCC8; }
+.table-wrap{ max-width:1150px; margin:0 auto 16px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:6px 6px 0 #1B3A2D; overflow:hidden; }
+table{ width:100%; border-collapse:collapse; }
+th{ background:#1B3A2D; color:#FFFBF2; font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:12px; text-align:left; }
+td{ padding:12px; border-bottom:1.5px solid #E8DCC8; font-size:13px; font-weight:600; color:#1B3A2D; vertical-align:top; }
+tr:last-child td{ border-bottom:none; }
+.badge{ display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900; }
+.pagada{ background:#D1FFE6; color:#065F2E; }
+.pendiente{ background:#FFE3D1; color:#8A3A00; }
+.fiado{ background:#FFF3C4; color:#5A4A00; border:2px solid #EAB308; }
+.sin-resultado{ padding:24px; text-align:center; font-weight:800; color:#888; }
+.monto{ font-variant-numeric: tabular-nums; font-weight:800; }
+.grid2{ max-width:1150px; margin:0 auto 16px auto; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:800px){ .grid2{ grid-template-columns:1fr; } }
+.paginacion{ max-width:1150px; margin:0 auto 16px auto; background:#FFFBF2; border:3px solid #1B3A2D; border-radius:14px; box-shadow:4px 4px 0 #1B3A2D; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.paginacion-mini{ padding:10px 14px; border-top:2px solid #E8DCC8; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#FFFBF2; }
+.paginacion span, .paginacion-mini span{ font-size:12px; font-weight:800; color:#1B3A2D; }
+.paginacion select{ height:38px; border:2.5px solid #1B3A2D; border-radius:10px; padding:0 8px; font-weight:900; font-size:12px; background:white; cursor:pointer; }
+.pag-btns{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.pag-btn{ height:38px; min-width:38px; padding:0 10px; border-radius:10px; border:2.5px solid #1B3A2D; background:white; color:#1B3A2D; font-weight:900; font-size:12px; cursor:pointer; }
+.pag-btn.activo{ background:#1B3A2D; color:white; }
+.pag-btn:disabled{ opacity:.4; cursor:not-allowed; }
+.subtitulo{ padding:10px 18px 0 18px; font-size:12px; font-weight:700; color:#8A7E6E; }
+@media print{ body{ background:white; padding:0; } .filtros, .buscar, .btn-print, .btn-volver, .paginacion, .paginacion-mini{ display:none !important; } .header, .card, .table-wrap, .stats{ box-shadow:none; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="logo"><b>SAVANNA</b> ADMINISTRACIÓN</div>
+    <div class="welcome">Reportes de <em>Ventas</em></div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span style="font-weight:900; font-size:12px; text-transform:uppercase;">👤 {{ usuario|default:"admin" }}</span>
+    <button class="btn-print" onclick="window.print()">🖨 Imprimir</button>
+    <a href="/admin-dashboard/" class="btn-volver">← Volver</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span>Total Ventas</span><b>{{ total_ventas }}</b></div>
+  <div class="stat"><span>Total Recaudado (Pagadas)</span><b style="color:#065F2E;">${{ total_recaudado }}</b></div>
+  <div class="stat"><span>Total Pendiente</span><b style="color:#8A3A00;">${{ total_pendiente }}</b></div>
+  <div class="stat"><span>Total General</span><b>${{ total_general }}</b></div>
+  <div class="stat"><span>Ventas Pagadas</span><b>{{ total_pagadas }}</b></div>
+  <div class="stat"><span>Ventas Pendientes</span><b>{{ total_pendientes }}</b></div>
+  <div class="stat"><span>Promedio por Venta</span><b>${{ promedio }}</b></div>
+  <div class="stat"><span>Fiados Pendientes</span><b style="color:#8A3A00;">${{ total_fiado_pendiente|default:"0" }}</b></div>
+  <div class="stat"><span>Fiados Pagados</span><b style="color:#065F2E;">${{ total_fiado_pagado|default:"0" }}</b></div>
+</div>
+
+<input type="text" id="buscarReporte" class="buscar" placeholder="🔍 Buscar por usuario, punto, mesa, fecha, estado... Ej: cajero1, Peluches, PAGADA, FIADO" oninput="filtrarReporte()">
+
+<form method="GET" class="filtros">
+  <input type="text" name="q" value="{{ filtro_q }}" placeholder="Buscar por usuario, punto o ID...">
+  <select name="punto">
+    <option value="">Todos los puntos</option>
+    <option value="Restaurant" {% if filtro_punto == 'Restaurant' %}selected{% endif %}>Restaurant</option>
+    <option value="Heladeria" {% if filtro_punto == 'Heladeria' %}selected{% endif %}>Heladería</option>
+    <option value="Peluches" {% if filtro_punto == 'Peluches' %}selected{% endif %}>Peluches</option>
+    <option value="Tirolesa" {% if filtro_punto == 'Tirolesa' %}selected{% endif %}>Tirolesa</option>
+  </select>
+  <select name="estado">
+    <option value="">Todos los estados</option>
+    <option value="pagada" {% if filtro_estado == 'pagada' %}selected{% endif %}>Pagadas</option>
+    <option value="pendiente" {% if filtro_estado == 'pendiente' %}selected{% endif %}>Pendientes</option>
+    <option value="fiado" {% if filtro_estado == 'fiado' %}selected{% endif %}>Fiados</option>
+  </select>
+  <select name="mesero">
+    <option value="">Todos los usuarios</option>
+    {% for m in meseros %}<option value="{{ m }}" {% if filtro_mesero == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+  </select>
+  <input type="date" name="fecha_desde" value="{{ filtro_fecha_desde }}" title="Desde">
+  <input type="date" name="fecha_hasta" value="{{ filtro_fecha_hasta }}" title="Hasta">
+  <button type="submit">Filtrar</button>
+  <a href="/reportes/">Limpiar</a>
+</form>
+
+<div class="grid2">
+  <div class="card" id="cardPorPunto">
+    <h3>Por Punto de Venta — Separado</h3>
+    <div class="subtitulo">Resumen por punto: cuánto vendió cada punto, cuánto recaudó y cuánto quedó pendiente.</div>
+    <table>
+      <thead><tr><th>Punto</th><th>Cantidad</th><th>Recaudado</th><th>Pendiente</th><th>Total</th></tr></thead>
+      <tbody id="tablaPorPunto">
+        {% for p in por_punto %}
+        <tr><td><b>{{ p.punto }}</b></td><td>{{ p.cantidad }}</td><td class="monto">${{ p.recaudado }}</td><td class="monto">${{ p.pendiente }}</td><td class="monto"><b>${{ p.total }}</b></td></tr>
+        {% empty %}<tr><td colspan="5" class="sin-resultado">Sin ventas en el período.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <div id="sinPorPunto" class="sin-resultado" style="display:none;">🔍 Sin resultados para esa búsqueda.</div>
+  </div>
+  <div class="card" id="cardPorMesero">
+    <h3>Por Usuario</h3>
+    <div class="subtitulo">Resumen por usuario: cuánto vendió cada cajero / mesero.</div>
+    <table>
+      <thead><tr><th>Usuario</th><th>Cantidad</th><th>Recaudado</th><th>Total</th></tr></thead>
+      <tbody id="tablaPorMesero">
+        {% for m in por_mesero %}
+        <tr><td><b>{{ m.mesero }}</b></td><td>{{ m.cantidad }}</td><td class="monto">${{ m.recaudado }}</td><td class="monto"><b>${{ m.total }}</b></td></tr>
+        {% empty %}<tr><td colspan="4" class="sin-resultado">Sin ventas en el período.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <div id="sinPorMesero" class="sin-resultado" style="display:none;">🔍 Sin resultados para esa búsqueda.</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📅 Ventas por Día — Últimos 14 días</h3>
+  <div class="subtitulo">Ventas agrupadas por día, de los últimos 14 días. Cada fila es un día: cuántas ventas se hicieron ese día y cuánto se vendió en total ese día.</div>
+  <table>
+    <thead><tr><th>Día</th><th>Cantidad</th><th>Total</th></tr></thead>
+    <tbody id="tablaPorDia">
+      {% for d in por_dia %}
+      <tr><td><b>{{ d.dia }}</b></td><td>{{ d.cantidad }}</td><td class="monto"><b>${{ d.total }}</b></td></tr>
+      {% empty %}<tr><td colspan="3" class="sin-resultado">Sin ventas en el período.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <div id="sinPorDia" class="sin-resultado" style="display:none;">🔍 Sin resultados para esa búsqueda.</div>
+  <div class="paginacion-mini" id="pagPorDia">
+    <span id="infoPagDia">Mostrando 0 - 0 de 0 días</span>
+    <div class="pag-btns" id="pagBtnsDia"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>💳 Fiados — Crédito a Trabajadores</h3>
+  <div class="subtitulo">Ventas a crédito para trabajadores. Acá ves quién debe, su RUT, qué compró, cuánto debe y si ya pagó o sigue pendiente.</div>
+  <table>
+    <thead><tr><th>ID</th><th>Fecha</th><th>Punto</th><th>Trabajador</th><th>RUT</th><th>Detalle</th><th>Total</th><th>Estado Fiado</th></tr></thead>
+    <tbody id="tablaFiados">
+      {% for f in fiados %}
+      <tr>
+        <td>#{{ f.id }}</td>
+        <td>{{ f.fecha|date:"d/m/Y H:i" }}</td>
+        <td><b>{{ f.punto_venta }}</b></td>
+        <td>{{ f.trabajador }}</td>
+        <td>{{ f.rut }}</td>
+        <td style="max-width:280px;">{{ f.items_texto }}</td>
+        <td class="monto">${{ f.total }}</td>
+        <td>{% if f.pagada %}<span class="badge pagada">● PAGADO</span>{% else %}<span class="badge pendiente">● PENDIENTE</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="sin-resultado">Sin fiados en el período.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div id="sinFiados" class="sin-resultado" style="display:none;">🔍 Sin fiados para esa búsqueda.</div>
+  <div class="paginacion-mini" id="pagFiados">
+    <span id="infoPagFiado">Mostrando 0 - 0 de 0 fiados</span>
+    <div class="pag-btns" id="pagBtnsFiado"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🧾 Detalle de Ventas — Todas las ventas registradas</h3>
+  <div class="subtitulo">Listado completo de ventas, una por una. Fecha, punto, usuario, mesa / mostrador, detalle, total y si está PAGADA, PENDIENTE o FIADO.</div>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Fecha</th><th>Punto de Venta</th><th>Usuario</th><th>Mesa / Mostrador</th><th>Detalle</th><th>Total</th><th>Estado</th></tr>
+    </thead>
+    <tbody id="tablaReportes">
+      {% for v in ventas %}
+      <tr>
+        <td>#{{ v.id }}</td>
+        <td>{{ v.fecha|date:"d/m/Y H:i" }}</td>
+        <td><b>{{ v.punto_venta }}</b></td>
+        <td>{{ v.mesero }}</td>
+        <td>{{ v.mesa_codigo }}</td>
+        <td style="max-width:320px;">{{ v.items_texto }}{% if v.es_fiado %} <span class="badge fiado">FIADO</span>{% endif %}</td>
+        <td class="monto">${{ v.total }}</td>
+        <td>{% if v.es_fiado %}<span class="badge fiado">● FIADO</span>{% elif v.pagada %}<span class="badge pagada">● PAGADA</span>{% else %}<span class="badge pendiente">● PENDIENTE</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="sin-resultado">🔍 Sin ventas registradas para el criterio de búsqueda.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div id="sinReportes" class="sin-resultado" style="display:none;">🔍 Sin resultados para el criterio de búsqueda ingresado.</div>
+</div>
+
+<div class="paginacion" id="paginacion">
+  <span id="infoPag">Mostrando 0 - 0 de 0 ventas</span>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <label style="font-size:12px;font-weight:900;">Mostrar:</label>
+    <select id="porPagina" onchange="cambiarPorPagina()">
+      <option value="5" selected>5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="50">50</option>
+      <option value="todos">Todos</option>
+    </select>
+  </div>
+  <div class="pag-btns" id="pagBtns"></div>
+</div>
+
+<script>
+let paginaActual = 1;
+let porPagina = 5;
+let filasFiltradas = [];
+let paginaDia = 1;
+let paginaFiado = 1;
+const POR_PAGINA_CHICO = 5;
+function normalizar(texto){ return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+function cambiarPorPagina(){
+  let v = document.getElementById('porPagina').value;
+  porPagina = (v === 'todos') ? 999999 : parseInt(v);
+  paginaActual = 1;
+  aplicarFiltroYPaginacion();
+}
+function filtrarReporte(){
+  paginaActual = 1;
+  paginaDia = 1;
+  paginaFiado = 1;
+  aplicarFiltroYPaginacion();
+}
+function filtrarTablaSimple(tablaId, sinId, q){
+  let visibles = [];
+  let filas = document.querySelectorAll('#' + tablaId + ' tr');
+  filas.forEach(fila=>{
+    // No filtrar la fila "Sin ventas" del empty
+    if(fila.querySelector('.sin-resultado')){ fila.style.display = 'none'; return; }
+    let ok = !q || normalizar(fila.textContent).includes(q);
+    fila.style.display = ok ? '' : 'none';
+    if(ok) visibles.push(fila);
+  });
+  let sinEl = document.getElementById(sinId);
+  if(sinEl) sinEl.style.display = (q && visibles.length===0) ? 'block' : 'none';
+  return visibles;
+}
+function aplicarFiltroYPaginacion(){
+  let q = normalizar(document.getElementById('buscarReporte').value);
+  // 1) Por Punto y Por Usuario - filtran directo, sin paginacion
+  filtrarTablaSimple('tablaPorPunto', 'sinPorPunto', q);
+  filtrarTablaSimple('tablaPorMesero', 'sinPorMesero', q);
+  // 2) Por Dia - filtrar y guardar para paginar
+  let visiblesDia = [];
+  document.querySelectorAll('#tablaPorDia tr').forEach(fila=>{
+    if(fila.querySelector('.sin-resultado')){ fila.style.display = 'none'; return; }
+    let ok = !q || normalizar(fila.textContent).includes(q);
+    if(ok) visiblesDia.push(fila);
+  });
+  window._filasDia = visiblesDia;
+  document.getElementById('sinPorDia').style.display = (q && visiblesDia.length===0) ? 'block' : 'none';
+  // 3) Fiados - filtrar y guardar para paginar
+  let visiblesFiados = [];
+  document.querySelectorAll('#tablaFiados tr').forEach(fila=>{
+    if(fila.querySelector('.sin-resultado')){ fila.style.display = 'none'; return; }
+    let ok = !q || normalizar(fila.textContent).includes(q);
+    if(ok) visiblesFiados.push(fila);
+  });
+  document.getElementById('sinFiados').style.display = (q && visiblesFiados.length===0) ? 'block' : 'none';
+  window._filasFiados = visiblesFiados;
+  // 4) Detalle de Ventas - filtrar y guardar para paginar
+  filasFiltradas = [];
+  document.querySelectorAll('#tablaReportes tr').forEach(fila=>{
+    if(fila.querySelector('.sin-resultado')){ fila.style.display = 'none'; return; }
+    let ok = !q || normalizar(fila.textContent).includes(q);
+    if(ok) filasFiltradas.push(fila);
+  });
+  document.getElementById('sinReportes').style.display = (q && filasFiltradas.length===0) ? 'block' : 'none';
+  renderPaginacion();
+  renderPaginacionDia();
+  renderPaginacionFiado();
+}
+function renderMiniPaginacion(filas, pagina, porPagina, infoId, btnsId, contenedorId, label){
+  let total = filas.length;
+  let totalPaginas = Math.max(1, Math.ceil(total / porPagina));
+  if(pagina > totalPaginas) pagina = totalPaginas;
+  if(pagina < 1) pagina = 1;
+  if(contenedorId === 'pagPorDia') paginaDia = pagina;
+  if(contenedorId === 'pagFiados') paginaFiado = pagina;
+  // Ocultar todas las filas de ESTA tabla antes de mostrar la pagina
+  let tablaId = (contenedorId === 'pagPorDia') ? 'tablaPorDia' : 'tablaFiados';
+  document.querySelectorAll('#' + tablaId + ' tr').forEach(f=>{ f.style.display = 'none'; });
+  let inicio = (pagina - 1) * porPagina;
+  let fin = Math.min(inicio + porPagina, total);
+  filas.slice(inicio, fin).forEach(f=>{ f.style.display = ''; });
+  document.getElementById(infoId).textContent = total === 0 ? `Mostrando 0 - 0 de 0 ${label}` : `Mostrando ${inicio+1} - ${fin} de ${total} ${label}`;
+  let btns = document.getElementById(btnsId);
+  btns.innerHTML = '';
+  let btnPrev = document.createElement('button');
+  btnPrev.className = 'pag-btn';
+  btnPrev.textContent = '← Anterior';
+  btnPrev.disabled = pagina <= 1;
+  btnPrev.onclick = ()=>{
+    if(contenedorId === 'pagPorDia'){ paginaDia--; renderPaginacionDia(); }
+    else { paginaFiado--; renderPaginacionFiado(); }
+  };
+  btns.appendChild(btnPrev);
+  let desde = Math.max(1, pagina - 2);
+  let hasta = Math.min(totalPaginas, desde + 4);
+  if(hasta - desde < 4) desde = Math.max(1, hasta - 4);
+  for(let i=desde; i<=hasta; i++){
+    let b = document.createElement('button');
+    b.className = 'pag-btn' + (i===pagina ? ' activo' : '');
+    b.textContent = i;
+    b.onclick = ()=>{
+      if(contenedorId === 'pagPorDia'){ paginaDia = i; renderPaginacionDia(); }
+      else { paginaFiado = i; renderPaginacionFiado(); }
+    };
+    btns.appendChild(b);
+  }
+  let btnNext = document.createElement('button');
+  btnNext.className = 'pag-btn';
+  btnNext.textContent = 'Siguiente →';
+  btnNext.disabled = pagina >= totalPaginas;
+  btnNext.onclick = ()=>{
+    if(contenedorId === 'pagPorDia'){ paginaDia++; renderPaginacionDia(); }
+    else { paginaFiado++; renderPaginacionFiado(); }
+  };
+  btns.appendChild(btnNext);
+  document.getElementById(contenedorId).style.display = total === 0 ? 'none' : 'flex';
+}
+function renderPaginacionDia(){
+  let filas = window._filasDia || Array.from(document.querySelectorAll('#tablaPorDia tr'));
+  renderMiniPaginacion(filas, paginaDia, POR_PAGINA_CHICO, 'infoPagDia', 'pagBtnsDia', 'pagPorDia', 'días');
+}
+function renderPaginacionFiado(){
+  let filas = window._filasFiados || Array.from(document.querySelectorAll('#tablaFiados tr'));
+  renderMiniPaginacion(filas, paginaFiado, POR_PAGINA_CHICO, 'infoPagFiado', 'pagBtnsFiado', 'pagFiados', 'fiados');
+}
+function renderPaginacion(){
+  let total = filasFiltradas.length;
+  let totalPaginas = Math.max(1, Math.ceil(total / porPagina));
+  if(paginaActual > totalPaginas) paginaActual = totalPaginas;
+  if(paginaActual < 1) paginaActual = 1;
+  document.querySelectorAll('#tablaReportes tr').forEach(fila=>{ fila.style.display = 'none'; });
+  let inicio = (paginaActual - 1) * porPagina;
+  let fin = Math.min(inicio + porPagina, total);
+  filasFiltradas.slice(inicio, fin).forEach(fila=>{ fila.style.display = ''; });
+  document.getElementById('infoPag').textContent = total === 0 ? 'Mostrando 0 - 0 de 0 ventas' : `Mostrando ${inicio+1} - ${fin} de ${total} ventas`;
+  let btns = document.getElementById('pagBtns');
+  btns.innerHTML = '';
+  let btnPrev = document.createElement('button');
+  btnPrev.className = 'pag-btn';
+  btnPrev.textContent = '← Anterior';
+  btnPrev.disabled = paginaActual <= 1 || porPagina >= 999999;
+  btnPrev.onclick = ()=>{ paginaActual--; renderPaginacion(); };
+  btns.appendChild(btnPrev);
+  let desde = Math.max(1, paginaActual - 2);
+  let hasta = Math.min(totalPaginas, desde + 4);
+  if(hasta - desde < 4) desde = Math.max(1, hasta - 4);
+  for(let i=desde; i<=hasta; i++){
+    let b = document.createElement('button');
+    b.className = 'pag-btn' + (i===paginaActual ? ' activo' : '');
+    b.textContent = i;
+    b.onclick = ()=>{ paginaActual = i; renderPaginacion(); };
+    btns.appendChild(b);
+  }
+  let btnNext = document.createElement('button');
+  btnNext.className = 'pag-btn';
+  btnNext.textContent = 'Siguiente →';
+  btnNext.disabled = paginaActual >= totalPaginas || porPagina >= 999999;
+  btnNext.onclick = ()=>{ paginaActual++; renderPaginacion(); };
+  btns.appendChild(btnNext);
+  document.getElementById('paginacion').style.display = total === 0 ? 'none' : 'flex';
+}
+document.addEventListener('DOMContentLoaded', ()=>{ aplicarFiltroYPaginacion(); });
+</script>
+</body>
+</html>

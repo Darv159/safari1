@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Savanna - Verificación MFA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  min-height: 100vh;
+  background: #F5EFE6;
+  background-image: radial-gradient(#E8DCC8 1.6px, transparent 1.6px);
+  background-size: 24px 24px;
+  font-family: 'Inter', sans-serif;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  width: 100%;
+  max-width: 440px;
+  background: #FFFBF2;
+  border: 3.5px solid #1B3A2D;
+  border-radius: 22px;
+  box-shadow: 8px 8px 0px #1B3A2D;
+  overflow: hidden;
+}
+.topbar { height: 10px; display: flex; }
+.topbar div { flex: 1; }
+.c1 { background: #C76B1A; } .c2 { background: #1B3A2D; } .c3 { background: #EAB308; }
+.content { padding: 28px 26px 26px 26px; text-align: center; }
+.logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: #1B3A2D; }
+.logo b { background: #1B3A2D; color: #FFFBF2; padding: 4px 10px; border-radius: 999px; font-size: 11px; }
+h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 900; text-transform: uppercase; color: #1B3A2D; margin-top: 12px; }
+h1 em { color: #C76B1A; font-style: normal; }
+.sub { font-size: 13px; font-weight: 700; color: #6B5A45; margin-top: 6px; line-height: 1.5; }
+label { display: block; text-align: left; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #1B3A2D; margin: 18px 0 8px 0; }
+input[type="text"] { width: 100%; height: 60px; border: 3px solid #1B3A2D; border-radius: 14px; padding: 0 14px; font-size: 26px; font-weight: 900; letter-spacing: .3em; text-align: center; background: #fff; outline: none; }
+input:focus { box-shadow: 4px 4px 0px #EAB308; }
+.btn { width: 100%; height: 54px; margin-top: 20px; border-radius: 14px; border: 3px solid #1B3A2D; background: #1B3A2D; color: #FFFBF2; font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 900; text-transform: uppercase; cursor: pointer; box-shadow: 4px 4px 0px #1B3A2D; }
+.btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0px #1B3A2D; }
+.error { margin-top: 14px; background: #FFE8E8; border: 2.5px solid #C0392B; color: #922B21; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; }
+.volver { display: inline-block; margin-top: 16px; font-size: 12px; font-weight: 900; text-transform: uppercase; color: #1B3A2D; text-decoration: none; }
+.footer { margin-top: 16px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9A7E6E; }
+/* MENSAJE SOLO ADMIN - MFA */
+.modal-mensaje { display:none; position:fixed; inset:0; background:rgba(27,58,45,.85); z-index:1200; align-items:center; justify-content:center; padding:16px; }
+.modal-mensaje.open { display:flex; }
+.card-mensaje { background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0 #EAB308; width:100%; max-width:560px; padding:28px; text-align:center; }
+.card-mensaje h2 { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.card-mensaje .datos { background:#FFF3CD; border:2.5px dashed #EAB308; border-radius:14px; padding:16px; margin:16px 0; text-align:left; font-size:16px; font-weight:700; line-height:1.8; color:#1B3A2D; }
+.btn-mfa { width:100%; height:54px; border-radius:14px; border:3px solid #1B3A2D; font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:900; cursor:pointer; margin-top:12px; text-transform:uppercase; }
+.btn-verificar { background:#1B3A2D; color:white; box-shadow:4px 4px 0 #EAB308; }
+.btn-volver-login { background:white; color:#666; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="topbar"><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
+  <div class="content">
+    <div class="logo"><b>SAVANNA</b> ADMIN</div>
+    <h1>Verificación <em>MFA</em></h1>
+    <p class="sub">Eres ADMIN, por seguridad ingresa el código MFA<br>para entrar al Dashboard.</p>
+
+    {% if error %}
+    <div class="error">⚠ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/mfa/" id="formMFA">
+      {% csrf_token %}
+      <label for="codigo">Código MFA</label>
+      <input id="codigo" type="text" name="codigo" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code" required autofocus>
+      <button class="btn" type="submit">Verificar →</button>
+    </form>
+
+    <a class="volver" href="/logout/">← Volver al login</a>
+    <div class="footer">Savanna POS • SafariBD • Solo Admin</div>
+  </div>
+</div>
+
+<!-- MENSAJE SOLO ADMIN: NO PUEDES INGRESAR SI YA INICIASTE SESION -->
+<div class="modal-mensaje" id="modalMensajeMFA">
+  <div class="card-mensaje">
+    <div style="font-size:56px;">🔒</div>
+    <h2>No puedes ingresar si ya iniciaste sesión</h2>
+    <div class="datos">👤 Sesión activa como: <b>ADMIN</b><br>📍 Panel: <b>Administrador</b><br><br>Ya pasaste el MFA y tienes una sesión abierta. Para ingresar con otra cuenta, primero cierra sesión.</div>
+    <p style="font-size:16px;font-weight:600;color:#444;line-height:1.6;">Si llegaste acá por el botón atrás / historial, no te deja volver a pedir el código MFA.</p>
+    <button class="btn-mfa btn-verificar" onclick="volverAlDashboard()">⬅ Volver al Dashboard</button>
+    <button class="btn-mfa btn-volver-login" onclick="cerrarSesionDesdeMFA()">Cerrar sesión y salir</button>
+  </div>
+</div>
+
+<script>
+function getCookie(name){let c=null;document.cookie.split(';').forEach(x=>{let p=x.trim().split('=');if(p[0]===name)c=decodeURIComponent(p[1])});return c}
+// SOLO ADMIN: esta marca la pone el admin-dashboard DESPUES de pasar el MFA
+// Si estás recién en el MFA sin haberlo pasado, no hay marca, por eso no te bloquea
+function hayMarcaAdmin(){
+  return sessionStorage.getItem('savanna_admin_activo') === '1' || localStorage.getItem('savanna_admin_activo') === '1' || localStorage.getItem('savanna_mostrar_mensaje_login') === '1';
+}
+function esVolverPorHistorial(){
+  try{
+    let nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if(nav && nav.type === 'back_forward') return true;
+  }catch(e){}
+  try{ if(performance.navigation && performance.navigation.type === 2) return true; }catch(e){}
+  return false;
+}
+let mensajeYaMostrado = false;
+function mostrarMensajeSesionActiva(){
+  if(mensajeYaMostrado) return;
+  mensajeYaMostrado = true;
+  document.getElementById('modalMensajeMFA').classList.add('open');
+  let c = document.getElementById('codigo');
+  if(c) c.disabled = true;
+}
+function volverAlDashboard(){ location.href = '/admin-dashboard/'; }
+async function cerrarSesionDesdeMFA(){
+  sessionStorage.removeItem('savanna_admin_activo');
+  localStorage.removeItem('savanna_admin_activo');
+  localStorage.removeItem('savanna_mostrar_mensaje_login');
+  try{ await fetch('/logout/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({}), credentials:'same-origin'}); }catch(e){ try{ await fetch('/logout/', {method:'GET', credentials:'same-origin'}); }catch(e2){} }
+  try{ sessionStorage.clear(); }catch(e){}
+  location.reload();
+}
+// Chequeo real al backend: si ya pasaste MFA, /admin-dashboard/ te deja entrar sin redirigir a /mfa/ ni /login/
+async function verificarSesionBackend(){
+  try{
+    let r = await fetch('/admin-dashboard/', {method:'GET', headers:{'Cache-Control':'no-cache'}, credentials:'same-origin'});
+    if(r.url && r.url.indexOf('/login/') === -1 && r.url.indexOf('/mfa/') === -1 && r.status === 200){
+      mostrarMensajeSesionActiva();
+    }
+  }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  // 1. Por marca - solo si ya pasaste MFA antes
+  if(hayMarcaAdmin()) mostrarMensajeSesionActiva();
+  // 2. Por historial - aunque se haya borrado la marca, igual muestra
+  if(esVolverPorHistorial() && hayMarcaAdmin()) mostrarMensajeSesionActiva();
+  // 3. Por backend - el más seguro, funciona aunque borres storage
+  verificarSesionBackend();
+  let form = document.getElementById('formMFA');
+  if(form){
+    form.addEventListener('submit', function(e){
+      if(hayMarcaAdmin() || mensajeYaMostrado){
+        e.preventDefault();
+        mostrarMensajeSesionActiva();
+      }
+    });
+  }
+});
+window.addEventListener('pageshow', function(e){
+  if(e.persisted){
+    // Si viene de bfcache y ya tenía sesión completa, muestra mensaje, no deja ver el MFA en silencio
+    if(hayMarcaAdmin()) mostrarMensajeSesionActiva();
+    else verificarSesionBackend();
+  } else if(esVolverPorHistorial() && hayMarcaAdmin()){
+    mostrarMensajeSesionActiva();
+  }
+});
+history.pushState(null, '', location.href);
+history.pushState(null, '', location.href);
+window.addEventListener('popstate', function(){
+  if(hayMarcaAdmin() || mensajeYaMostrado){
+    mostrarMensajeSesionActiva();
+    history.pushState(null, '', location.href);
+  } else {
+    verificarSesionBackend();
+  }
+});
+</script>
+</body>
+</html>

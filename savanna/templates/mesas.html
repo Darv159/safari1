@@ -1,0 +1,438 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍽 Mesas - Restaurant Savanna</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+  body{background:#F5EFE6;background-image:radial-gradient(#E8DCC8 1.6px, transparent 1.6px);background-size:24px 24px;padding:14px;font-size:16px}
+  header{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;max-width:1320px;margin:0 auto;flex-wrap:wrap;gap:10px}
+  header h1{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  .btn-volver{height:42px;padding:0 14px;border-radius:10px;border:2.5px solid #1B3A2D;background:#FFFBF2;color:#1B3A2D;font-size:13px;font-weight:900;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+  .btn-cierre{background:#C76B1A;color:white}
+  .banner{max-width:1320px;margin:14px auto;background:#1B3A2D;color:white;border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .banner b{font-family:'Barlow Condensed',sans-serif;font-size:23px;letter-spacing:.05em}
+  .banner span{font-size:14px;opacity:.9}
+  .wrap{max-width:1320px;margin:0 auto;background:#FFFBF2;border:3px solid #1B3A2D;border-radius:16px;box-shadow:5px 5px 0 #1B3A2D;padding:16px}
+  .wrap h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;text-transform:uppercase;color:#1B3A2D}
+  .wrap p{font-size:14px;font-weight:700;color:#6B5A45;margin-top:4px}
+  .buscador{display:flex;gap:8px;margin:14px 0;position:sticky;top:0;z-index:5;background:#FFFBF2;padding:8px 0}
+  .buscador input{flex:1;height:50px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 14px;font-weight:700;font-size:16px;background:white;outline:none}
+  .buscador input:focus{box-shadow:3px 3px 0 #EAB308}
+  .buscador button{height:50px;padding:0 14px;border-radius:12px;border:2.5px solid #1B3A2D;background:#FFFBF2;font-weight:900;cursor:pointer;font-size:14px}
+  .leyenda{display:flex;gap:12px;margin:10px 0;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;text-transform:uppercase}
+  .dot{width:20px;height:20px;border-radius:6px;border:2px solid #1B3A2D}
+  .dot.libre{background:#FFFBF2} .dot.ocupada{background:#C76B1A} .dot.porpagar{background:#EAB308} .dot.seleccionada{background:#1B3A2D}
+  .fila-label{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:#1B3A2D;margin:16px 0 8px 0;padding-bottom:4px;border-bottom:3px solid #1B3A2D}
+  .grid-mesas{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .mesa-card{height:96px;border-radius:14px;border:3px solid #1B3A2D;background:#FFFBF2;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.1s}
+  .mesa-card:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #1B3A2D}
+  .mesa-card b{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:#1B3A2D}
+  .mesa-card span{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#6B5A45;text-align:center;line-height:1.3}
+  .mesa-card small{font-size:11px;font-weight:800;color:#1B3A2D}
+  .mesa-card.ocupada{background:#C76B1A} .mesa-card.ocupada b,.mesa-card.ocupada span,.mesa-card.ocupada small{color:white}
+  .mesa-card.porpagar{background:#EAB308}
+  .mesa-card.selected{background:#1B3A2D} .mesa-card.selected b,.mesa-card.selected span,.mesa-card.selected small{color:white}
+  .panel-pedido{display:none;margin-top:16px;background:#FFFBF2;border:3px solid #1B3A2D;border-radius:14px;padding:16px}
+  .panel-pedido.open{display:block}
+  .panel-pedido h3{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:#1B3A2D;text-transform:uppercase}
+  .panel-pedido .fila-pedido{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:15px;font-weight:700;color:#1B3A2D}
+  .total-pedido{display:flex;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;margin-top:10px;border-top:3px solid #1B3A2D;padding-top:10px}
+  .acciones{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  .btn-big{height:54px;padding:0 20px;border-radius:14px;border:3px solid #1B3A2D;background:#1B3A2D;color:white;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;text-transform:uppercase;box-shadow:4px 4px 0 #EAB308;cursor:pointer}
+  .btn-big:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn-big.sec{background:#FFFBF2;color:#1B3A2D;box-shadow:4px 4px 0 #1B3A2D}
+  .btn-big.pagar{background:#1AB37A}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:16px}
+  .modal.open{display:flex}
+  .ticket{background:white;width:100%;max-width:360px;border:2px dashed #1B3A2D;border-radius:12px;padding:18px;font-family:'Courier New',monospace;color:#111}
+  .ticket h2{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:28px}
+  .ticket .centro{text-align:center;font-size:13px}
+  .ticket .linea{border-top:1px dashed #111;margin:10px 0}
+  .ticket .fila{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+  .ticket .total-fila{display:flex;justify-content:space-between;font-weight:900;font-size:18px;border-top:1px dashed #111;padding-top:8px;margin-top:8px}
+  .ticket .estado{text-align:center;font-weight:900;padding:8px;border-radius:8px;margin:10px 0;font-family:'Inter',sans-serif;font-size:14px}
+  .estado-pendiente{background:#FFF3C4;color:#7A5A00}
+  .estado-pagado{background:#D6FFE9;color:#0A6B3A}
+  .btn-ticket{width:100%;height:52px;border-radius:12px;border:3px solid #1B3A2D;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;cursor:pointer;margin-top:8px}
+  .btn-imprimir{background:#EAB308;color:#1B3A2D}
+  .btn-pagado{background:#1AB37A;color:white}
+  .btn-cerrar{background:#FFFBF2;color:#1B3A2D}
+  .modal-jornada{display:none;position:fixed;inset:0;background:rgba(27,58,45,.72);z-index:200;align-items:center;justify-content:center;padding:16px}
+  .modal-jornada.open{display:flex}
+  .card-jornada{background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:8px 8px 0 #EAB308;width:100%;max-width:460px;padding:26px;text-align:center}
+  .card-jornada .icon{font-size:54px;margin-bottom:6px}
+  .card-jornada h2{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:900;color:#1B3A2D;text-transform:uppercase;line-height:1.1}
+  .card-jornada p{font-size:15px;font-weight:600;color:#444;line-height:1.6;margin:12px 0}
+  .card-jornada .label-monto{text-align:left;font-size:13px;font-weight:900;color:#1B3A2D;text-transform:uppercase;margin:14px 0 6px}
+  .card-jornada input{width:100%;height:54px;border:2.5px solid #1B3A2D;border-radius:12px;padding:0 14px;font-size:18px;font-weight:900;color:#1B3A2D;background:white;outline:none;text-align:center}
+  .btn-jornada{width:100%;height:54px;border-radius:14px;border:3px solid #1B3A2D;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:900;cursor:pointer;margin-top:10px;text-transform:uppercase}
+  .btn-abrir{background:#1B3A2D;color:white;box-shadow:4px 4px 0 #EAB308}
+  .btn-cerrar-j{background:#EAB308;color:#1B3A2D}
+  .btn-seguir{background:#1AB37A;color:white}
+  .btn-solo-ver{background:white;color:#1B3A2D}
+  .btn-salir-sin{background:white;color:#666}
+  .info-jornada{background:#FFF3CD;border:2px dashed #EAB308;border-radius:12px;padding:12px;font-size:13px;font-weight:700;color:#5A4A00;line-height:1.6;margin-top:12px;text-align:left}
+  .modal-reasignar{display:none;position:fixed;inset:0;background:rgba(27,58,45,.85);z-index:100;padding:20px;overflow-y:auto}
+  .modal-reasignar.show{display:block}
+  .modal-box{max-width:600px;margin:40px auto;background:#FFFBF2;border:3px solid #1B3A2D;border-radius:20px;box-shadow:8px 8px 0 #1B3A2D;padding:20px}
+  .modal-box h3{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;text-transform:uppercase;color:#1B3A2D}
+  .grid-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+  .mini{height:38px;border-radius:10px;border:2px solid #1B3A2D;background:#FFFBF2;font-weight:900;cursor:pointer}
+  .mini.ocupada{background:#C76B1A;color:white}
+  .mini.sel{background:#1B3A2D;color:white}
+  .sin-resultado{display:none;background:#FFFBF2;border:2.5px dashed #1B3A2D;border-radius:12px;padding:20px;text-align:center;font-weight:800;color:#888;font-size:15px;margin-top:10px}
+  @media print{ body *{visibility:hidden} #modalTicket, #modalTicket *{visibility:visible} #modalTicket{position:absolute;inset:0;background:white;display:flex} .btn-ticket, .btn-cerrar{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍽 MESAS - RESTAURANT SAVANNA</h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span style="font-weight:900;font-size:14px;">{{ usuario }}</span>
+    <a href="javascript:void(0)" onclick="irAPuntosVenta()" class="btn-volver">← Puntos de Venta</a>
+    <a href="/tickets/" class="btn-volver">🧾 Tickets</a>
+    <a href="javascript:void(0)" onclick="cerrarSesionConJornada()" class="btn-volver">Cerrar Sesión ✕</a>
+    <button onclick="cerrarJornada()" class="btn-volver btn-cierre">🔒 Cerrar Jornada</button>
+  </div>
+</header>
+
+<div class="banner">
+  <div><b>VENTA RESTAURANT - MESAS A1 - H7</b><br><span>Módulo de control de mesas. La mesa muestra en tiempo real el pedido registrado en Mesero.</span></div>
+  <div style="text-align:right;font-weight:800;font-size:14px;">Restaurant • Mesas A1 - H7<br>Fila F-G-H solo temporada alta<br>Mesero conectado con Mesas</div>
+</div>
+
+<div class="wrap">
+  <h2>🍽 Mesas Restaurant <span style="color:#C76B1A;">A1 - H7</span></h2>
+  <p>Toca una mesa libre pa' abrir el pedido • Toca una ocupada pa' ver lo que pidió / cobrar • Mesa seleccionada: <b id="mesaSelTxt" style="color:#1B3A2D;">NINGUNA</b></p>
+
+  <!-- BUSCADOR IGUAL QUE LOS DEMÁS PUNTOS -->
+  <div class="buscador">
+    <input type="text" id="buscarMesa" placeholder="🔍 Buscar mesa... Ej: A2, B3, ocupada, por pagar, libre">
+    <button type="button" onclick="limpiarBuscador()">✕ Limpiar</button>
+  </div>
+
+  <div class="leyenda">
+    <div class="chip"><div class="dot libre"></div> Libre</div>
+    <div class="chip"><div class="dot ocupada"></div> Ocupada</div>
+    <div class="chip"><div class="dot porpagar"></div> Por Pagar</div>
+    <div class="chip"><div class="dot seleccionada"></div> Seleccionada</div>
+  </div>
+
+  <div id="contenedorMesas"></div>
+  <div id="sinMesas" class="sin-resultado">🔍 Sin resultados para el criterio de búsqueda ingresado.</div>
+
+  <!-- PANEL: LO QUE PIDIÓ LA MESA - CONECTADO CON MESERO -->
+  <div class="panel-pedido" id="panelPedido">
+    <h3>🧾 Pedido Mesa <span id="panelMesa" style="color:#C76B1A;"></span> <span id="panelEstado" style="font-size:14px;background:#EAB308;padding:4px 10px;border-radius:999px;"></span></h3>
+    <p id="panelInfo" style="font-size:13px;color:#666;margin:6px 0;"></p>
+    <div id="panelItems"></div>
+    <div class="total-pedido"><span>Total Mesa</span><span id="panelTotal">$0</span></div>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn-big" onclick="irAMesero()">🍽 Ver / Editar en Mesero →</button>
+      <button class="btn-big pagar" onclick="cobrarMesa()">💰 Cobrar Mesa - Generar Ticket</button>
+    </div>
+  </div>
+
+  <div class="acciones">
+    <button class="btn-big" id="btnAbrir" disabled>Abrir Pedido →</button>
+    <button class="btn-big sec" id="btnReasignar" disabled>🔀 Reasignar Mesa</button>
+    <button class="btn-big pagar" id="btnCobrar" disabled>💰 Cobrar Mesa</button>
+  </div>
+</div>
+
+<!-- TICKET IGUAL QUE LOS DEMÁS PUNTOS -->
+<div class="modal" id="modalTicket">
+  <div>
+    <div class="ticket" id="ticketPapel">
+      <h2>SAVANNA 🍽</h2>
+      <div class="centro">Restaurant - Mesa <span id="ticketMesa">---</span><br><span id="ticketNumero">Ticket #---</span><br><span id="ticketFecha"></span></div>
+      <div class="linea"></div>
+      <div id="ticketItems"></div>
+      <div class="total-fila"><span>TOTAL</span><span id="ticketTotal">$0</span></div>
+      <div id="ticketEstado" class="estado estado-pendiente">⏳ PENDIENTE DE PAGO</div>
+      <div class="centro" style="font-size:11px;">Gracias por su visita.<br>Parque Safari</div>
+    </div>
+    <button class="btn-ticket btn-imprimir" onclick="window.print()">🖨 Imprimir Ticket</button>
+    <button class="btn-ticket btn-pagado" id="btnPagado" onclick="marcarPagado()">✅ Marcar Pagado</button>
+    <button class="btn-ticket btn-cerrar" onclick="cerrarTicket()">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL ABRIR JORNADA -->
+<div class="modal-jornada" id="modalAbrirJornada">
+  <div class="card-jornada">
+    <div class="icon">🌿🍽</div>
+    <h2>¿Deseas comenzar jornada?</h2>
+    <p>¡Bienvenido a <b>Restaurant</b>, <b>{{ usuario }}</b>!<br>Que tengas un excelente turno.<br><br>Para comenzar a vender, abre tu jornada. Así dejamos registrado tu inicio, tu caja inicial y todas tus ventas de hoy.</p>
+    <div class="label-monto">💰 Monto inicial en caja</div>
+    <input type="number" id="montoInicial" value="0" min="0" step="1000">
+    <button class="btn-jornada btn-abrir" onclick="abrirJornada()">🚀 Sí, comenzar jornada</button>
+    <button class="btn-jornada btn-solo-ver" onclick="entrarSinJornada()">👀 Entrar sin abrir jornada</button>
+    <div class="info-jornada">📌 Al abrir jornada queda registrado: hora de inicio, usuario y monto inicial.<br>Cuando termines, puedes cerrarla desde el botón 🔒 Cerrar Jornada.</div>
+  </div>
+</div>
+
+<!-- MODAL CERRAR JORNADA -->
+<div class="modal-jornada" id="modalCerrarJornada">
+  <div class="card-jornada">
+    <div class="icon">👋🧾</div>
+    <h2>¿Deseas cerrar jornada?</h2>
+    <p>¡Buen trabajo hoy, <b>{{ usuario }}</b>!<br><br>Si cierras tu jornada, dejamos registrado tu hora de término y el total vendido en <b>Restaurant</b>. Así tu caja queda cuadrada y lista para el próximo turno.</p>
+    <div class="info-jornada">✅ Cerrar jornada = registrar término + total vendido.<br>➡ Salir sin cerrar = la jornada queda abierta para después.</div>
+    <button class="btn-jornada btn-cerrar-j" onclick="confirmarCerrarJornada()">🔒 Sí, cerrar jornada y salir</button>
+    <button class="btn-jornada btn-salir-sin" onclick="salirSinCerrar()">➡ Salir sin cerrar jornada</button>
+    <button class="btn-jornada btn-seguir" onclick="seguirVendiendo()">🛒 No, seguir vendiendo</button>
+  </div>
+</div>
+
+<div id="btnCerrarJornada" style="position:fixed; bottom:20px; right:20px; z-index:99; display:none;">
+  <button onclick="cerrarJornada()" style="height:52px; padding:0 20px; border-radius:999px; border:3px solid #1B3A2D; background:#C76B1A; color:white; font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:900; text-transform:uppercase; cursor:pointer; box-shadow:4px 4px 0 #1B3A2D;">🔒 Cerrar Jornada</button>
+</div>
+
+<div class="modal-reasignar" id="modalReasignar">
+  <div class="modal-box">
+    <h3>🔀 Reasignar <span id="origenTxt" style="color:#C76B1A;"></span> → Elige destino</h3>
+    <p style="font-size:13px; font-weight:700; color:#6B5A45; margin-top:6px;">Solo mesas libres. El pedido completo se mueve sin perderse.</p>
+    <div class="grid-mini" id="gridDestino"></div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="btn-big" id="btnConfirmarReasignar" style="flex:1;">Confirmar Cambio →</button>
+      <button class="btn-big sec" onclick="document.getElementById('modalReasignar').classList.remove('show')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ JORNADA - PUNTO RESTAURANT ============ */
+const PUNTO = 'Restaurant';
+function jornadaKey(){ return 'jornada_' + PUNTO; }
+function jornadaAbierta(){ return sessionStorage.getItem(jornadaKey()) === 'abierta'; }
+function getCookie(name){let c=null;document.cookie.split(';').forEach(x=>{let p=x.trim().split('=');if(p[0]===name)c=decodeURIComponent(p[1])});return c}
+let destinoSalida = '/puntos-venta/';
+function verificarJornadaAlEntrar(){ if(!jornadaAbierta()){ document.getElementById('modalAbrirJornada').classList.add('open'); document.getElementById('btnCerrarJornada').style.display='none'; } else { document.getElementById('modalAbrirJornada').classList.remove('open'); document.getElementById('btnCerrarJornada').style.display='block'; } }
+function abrirJornada(){ let monto = parseInt(document.getElementById('montoInicial').value || 0); sessionStorage.setItem(jornadaKey(),'abierta'); sessionStorage.setItem(jornadaKey()+'_monto', monto); sessionStorage.setItem(jornadaKey()+'_inicio', new Date().toISOString()); fetch('/api/apertura-jornada/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({punto_venta:PUNTO, punto:PUNTO, monto_inicial:monto})}).catch(()=>{}); document.getElementById('modalAbrirJornada').classList.remove('open'); document.getElementById('btnCerrarJornada').style.display='block'; alert('¡Jornada abierta con éxito!\n\nBienvenido a '+PUNTO+', que tengas un excelente turno.\nMonto inicial: $'+monto.toLocaleString('es-CL')); }
+function entrarSinJornada(){ document.getElementById('modalAbrirJornada').classList.remove('open'); }
+function mostrarModalCerrar(destino){ destinoSalida = destino || '/puntos-venta/'; document.getElementById('modalCerrarJornada').classList.add('open'); }
+function seguirVendiendo(){ document.getElementById('modalCerrarJornada').classList.remove('open'); }
+function salirSinCerrar(){ location.href = destinoSalida; }
+function confirmarCerrarJornada(){ let monto = sessionStorage.getItem(jornadaKey()+'_monto') || 0; sessionStorage.removeItem(jornadaKey()); sessionStorage.removeItem(jornadaKey()+'_monto'); sessionStorage.removeItem(jornadaKey()+'_inicio'); fetch('/cierre-jornada/', {method:'POST', headers:{'X-CSRFToken': getCookie('csrftoken')}}).catch(()=>{}).finally(()=>{ alert('¡Jornada cerrada, buen trabajo!\n\nGracias por tu turno en '+PUNTO+'.\nMonto inicial: $'+parseInt(monto).toLocaleString('es-CL')); location.href = destinoSalida; }); }
+function cerrarJornada(){ if(!jornadaAbierta()){ location.href='/puntos-venta/'; return; } mostrarModalCerrar('/puntos-venta/'); }
+function irAPuntosVenta(){ if(jornadaAbierta()){ mostrarModalCerrar('/puntos-venta/'); return; } location.href='/puntos-venta/'; }
+function cerrarSesionConJornada(){ if(jornadaAbierta()){ mostrarModalCerrar('/login/'); return; } location.href='/login/'; }
+
+/* ============ MESAS - 100% DESDE LA BD (SafariBD) ============ */
+function normalizar(t){ return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+let letras = ['A','B','C','D','E','F','G','H'];
+let mesas = {};
+let pedidosMesas = {};
+let ventaActualId = null;
+let mesaActualTicket = null;
+let ultimoTicketItems = [];
+
+let seleccionada = null;
+let destino = null;
+let filtroMesa = '';
+let cargando = false;
+
+document.getElementById('buscarMesa').addEventListener('input', function(){ filtroMesa = normalizar(this.value); renderMesas(); });
+function limpiarBuscador(){ document.getElementById('buscarMesa').value=''; filtroMesa=''; renderMesas(); document.getElementById('buscarMesa').focus(); }
+
+// Fuente de verdad = BD. Si tu /api/mesas/ devuelve otra forma, dime y lo ajusto a esa forma exacta.
+async function cargarDesdeBD(silencioso){
+  if(cargando) return;
+  cargando = true;
+  try{
+    let r = await fetch('/api/mesas/');
+    if(!r.ok) throw new Error('api mesas ' + r.status);
+    let d = await r.json();
+    let lista = d.mesas || d.data || d || [];
+    if(!Array.isArray(lista)) lista = [];
+    // Reset desde BD, sin inventar pedidos
+    let nuevasMesas = {};
+    let nuevosPedidos = {};
+    letras.forEach(l=>{ for(let n=1;n<=7;n++){ let id=l+n; nuevasMesas[id]='libre'; } });
+    lista.forEach(m=>{
+      let id = m.codigo || m.id || m.mesa || m.nombre;
+      if(!id || !nuevasMesas.hasOwnProperty(id)) return;
+      let estado = (m.estado || m.status || 'libre').toLowerCase();
+      // Normaliza: ocupado / ocupada / por_pagar / porpagar / libre
+      if(estado.includes('por')) estado = 'porpagar';
+      else if(estado.includes('ocup')) estado = 'ocupada';
+      else estado = 'libre';
+      nuevasMesas[id] = estado;
+      let pedido = m.pedido || m.pedido_actual || null;
+      if(pedido){
+        nuevosPedidos[id] = {
+          venta_id: pedido.venta_id || pedido.id || pedido.pedido_id || null,
+          items: pedido.items || pedido.detalle || [],
+          total: pedido.total || 0,
+          hora: pedido.hora || pedido.fecha || '',
+          estado: estado
+        };
+      }
+    });
+    mesas = nuevasMesas;
+    pedidosMesas = nuevosPedidos;
+    // Si hay mesa seleccionada y ya no existe en BD, la suelta
+    if(seleccionada && mesas[seleccionada] === 'libre' && !pedidosMesas[seleccionada]){
+      // no la deseleccionamos de golpe si el usuario la está viendo, solo actualizamos panel
+    }
+    renderMesas();
+  }catch(e){
+    if(!silencioso) console.log('Mesas BD no disponible:', e);
+  }finally{
+    cargando = false;
+  }
+}
+
+function renderMesas(){
+  let html = '';
+  let algunaVisible = false;
+  letras.forEach(l=>{
+    let filasHtml = '';
+    let visiblesFila = 0;
+    for(let n=1;n<=7;n++){
+      let id = l+n;
+      let estado = mesas[id] || 'libre';
+      let pedido = pedidosMesas[id];
+      let textoBusqueda = normalizar(id + ' ' + estado + ' ' + (estado==='libre'?'libre':estado==='ocupada'?'ocupada': 'por pagar porpagar') + ' ' + (pedido ? pedido.items.map(i=>i.nombre||i.producto||'').join(' ') : ''));
+      if(filtroMesa && !textoBusqueda.includes(filtroMesa)) continue;
+      visiblesFila++; algunaVisible = true;
+      let sub = estado==='libre' ? 'LIBRE' : estado==='ocupada' ? 'OCUPADA • ' + (pedido?.hora||'') : 'POR PAGAR';
+      let totalTxt = pedido ? '$' + pedido.total.toLocaleString('es-CL') : '';
+      let itemsTxt = pedido ? pedido.items.reduce((a,i)=>a+(i.cant||i.cantidad||1),0) + ' prod.' : '';
+      filasHtml += `<button class="mesa-card ${estado} ${seleccionada===id?'selected':''}" onclick="clickMesa('${id}')"><b>${id}</b><span>${sub}</span>${pedido ? `<small>${itemsTxt} • ${totalTxt}</small>` : ''}</button>`;
+    }
+    if(visiblesFila>0) html += `<div class="fila-label">FILA ${l} — ${l<='E' ? 'Habitual' : 'Solo temporada alta'}</div><div class="grid-mesas">${filasHtml}</div>`;
+  });
+  document.getElementById('contenedorMesas').innerHTML = html;
+  document.getElementById('sinMesas').style.display = algunaVisible ? 'none' : 'block';
+  document.getElementById('mesaSelTxt').textContent = seleccionada || 'NINGUNA';
+  let btnAbrir = document.getElementById('btnAbrir');
+  let btnReas = document.getElementById('btnReasignar');
+  let btnCob = document.getElementById('btnCobrar');
+  if(!seleccionada){ btnAbrir.disabled=true; btnReas.disabled=true; btnCob.disabled=true; btnAbrir.textContent='Abrir Pedido →'; document.getElementById('panelPedido').classList.remove('open'); }
+  else{
+    let est = mesas[seleccionada];
+    let pedido = pedidosMesas[seleccionada];
+    if(est==='libre'){ btnAbrir.disabled=false; btnAbrir.textContent=`Abrir Pedido ${seleccionada} →`; btnReas.disabled=true; btnCob.disabled=true; document.getElementById('panelPedido').classList.remove('open'); }
+    else {
+      btnAbrir.disabled=false; btnAbrir.textContent=`Ver Pedido ${seleccionada} →`; btnReas.disabled = (est!=='ocupada'); btnCob.disabled=false;
+      document.getElementById('panelPedido').classList.add('open');
+      document.getElementById('panelMesa').textContent = seleccionada;
+      document.getElementById('panelEstado').textContent = est==='ocupada' ? 'OCUPADA' : 'POR PAGAR';
+      document.getElementById('panelInfo').textContent = pedido ? `Pedido registrado en Mesero • Hora: ${pedido.hora||''} • Ticket #${pedido.venta_id||''}` : 'Pedido sin detalle. Abrir en Mesero para agregar productos.';
+      document.getElementById('panelItems').innerHTML = pedido ? pedido.items.map(it=>`<div class="fila-pedido"><span>${it.nombre||it.producto} <b>x${it.cant||it.cantidad||1}</b></span><span>$${((it.precio||0)*(it.cant||it.cantidad||1)).toLocaleString('es-CL')}</span></div>`).join('') : '<p style="padding:10px;color:#888;font-weight:700;">Sin productos registrados.</p>';
+      document.getElementById('panelTotal').textContent = '$' + (pedido ? pedido.total.toLocaleString('es-CL') : '0');
+    }
+  }
+}
+function clickMesa(id){ seleccionada = (seleccionada===id) ? null : id; renderMesas(); }
+function irAMesero(){ if(!seleccionada) return; window.location.href = `/mesero/?mesa=${seleccionada}`; }
+document.getElementById('btnAbrir').addEventListener('click',()=>{ if(!seleccionada) return; irAMesero(); });
+
+// ===== TICKET - DESDE BD =====
+async function mostrarTicketMesa(mesaId){
+  // Siempre trae el pedido fresco de la BD, no del localStorage
+  try{
+    let r = await fetch(`/api/mesa/${mesaId}/pedido/`);
+    let d = await r.json();
+    let pedido = d.pedido || d;
+    if(d.ok !== false && pedido && pedido.items && pedido.items.length){
+      pedidosMesas[mesaId] = {
+        venta_id: pedido.venta_id || pedido.id || pedidosMesas[mesaId]?.venta_id || null,
+        items: pedido.items,
+        total: pedido.total || 0,
+        hora: pedido.hora || '',
+        estado: mesas[mesaId] || 'ocupada'
+      };
+    }
+  }catch(e){}
+  let pedido = pedidosMesas[mesaId];
+  if(!pedido || !pedido.items || pedido.items.length===0){
+    alert('Esta mesa no tiene pedido registrado en la BD. Ábrela en Mesero y agrega productos.');
+    return;
+  }
+  mesaActualTicket = mesaId;
+  ventaActualId = pedido.venta_id;
+  ultimoTicketItems = JSON.parse(JSON.stringify(pedido.items));
+  document.getElementById('ticketMesa').textContent = mesaId;
+  document.getElementById('ticketNumero').textContent = 'Ticket #' + (pedido.venta_id || mesaId);
+  document.getElementById('ticketFecha').textContent = new Date().toLocaleString('es-CL');
+  document.getElementById('ticketItems').innerHTML = ultimoTicketItems.map(it=>`<div class="fila"><span>${it.nombre||it.producto} x${it.cant||it.cantidad||1}</span><span>$${((it.precio||0)*(it.cant||it.cantidad||1)).toLocaleString('es-CL')}</span></div>`).join('');
+  document.getElementById('ticketTotal').textContent = '$' + pedido.total.toLocaleString('es-CL');
+  let est = document.getElementById('ticketEstado');
+  est.textContent = '⏳ PENDIENTE DE PAGO';
+  est.className = 'estado estado-pendiente';
+  document.getElementById('btnPagado').style.display = 'block';
+  document.getElementById('btnPagado').textContent = '✅ Marcar Pagado';
+  document.getElementById('modalTicket').classList.add('open');
+}
+function cobrarMesa(){ if(!seleccionada) return; mostrarTicketMesa(seleccionada); }
+document.getElementById('btnCobrar').addEventListener('click', cobrarMesa);
+function cerrarTicket(){ document.getElementById('modalTicket').classList.remove('open'); }
+async function marcarPagado(){
+  if(!ventaActualId || !mesaActualTicket) return;
+  let ok = confirm(`¿Marcar Ticket #${ventaActualId} de la Mesa ${mesaActualTicket} como PAGADO?\n\nEsta acción libera la mesa.`);
+  if(!ok) return;
+  try{
+    let r = await fetch('/api/pedido/' + ventaActualId + '/pagado/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({})});
+    let d = await r.json().catch(()=>({ok:false}));
+    if(!d.ok){
+      let r2 = await fetch('/api/venta/' + ventaActualId + '/pagado/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({})});
+      d = await r2.json().catch(()=>({ok:false}));
+    }
+    if(!d.ok){ alert('No se pudo marcar como pagado en la BD. Revisa el backend y no se liberó la mesa.'); return; }
+  }catch(e){ alert('No se pudo conectar con la BD para marcar pagado.'); return; }
+  let est = document.getElementById('ticketEstado');
+  est.textContent = '✅ PAGADO';
+  est.className = 'estado estado-pagado';
+  document.getElementById('btnPagado').style.display = 'none';
+  setTimeout(async ()=>{
+    await cargarDesdeBD(true);
+    seleccionada=null;
+    cerrarTicket();
+    renderMesas();
+    alert(`Mesa ${mesaActualTicket} cobrada y liberada ✓`);
+  }, 400);
+}
+
+// ===== REASIGNAR - EN BD =====
+document.getElementById('btnReasignar').addEventListener('click',()=>{
+  if(!seleccionada) return;
+  document.getElementById('origenTxt').textContent = seleccionada;
+  destino=null;
+  let html='';
+  letras.forEach(l=>{ for(let n=1;n<=7;n++){ let id=l+n; let est=mesas[id]; if(id===seleccionada) html+=`<button class="mini" disabled style="opacity:.3;">${id}</button>`; else if(est!=='libre') html+=`<button class="mini ocupada" disabled>${id}</button>`; else html+=`<button class="mini" onclick="elegirDestino('${id}',this)">${id}</button>`; } });
+  document.getElementById('gridDestino').innerHTML=html;
+  document.getElementById('modalReasignar').classList.add('show');
+});
+function elegirDestino(id, el){ destino=id; document.querySelectorAll('.mini').forEach(m=>m.classList.remove('sel')); el.classList.add('sel'); }
+document.getElementById('btnConfirmarReasignar').addEventListener('click',async ()=>{
+  if(!destino){ alert('Elige mesa destino'); return; }
+  // Intenta en BD primero, si tu backend no tiene este endpoint dime y lo hacemos con ese nombre exacto
+  try{
+    let r = await fetch('/api/mesa/reasignar/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({origen: seleccionada, destino: destino, venta_id: ventaActualId || pedidosMesas[seleccionada]?.venta_id})});
+    let d = await r.json().catch(()=>({ok:false}));
+    if(!d.ok && r.status === 404){ alert('Tu backend no tiene /api/mesa/reasignar/ todavía. Dime cómo se llama tu endpoint de reasignar y lo conecto.'); return; }
+    if(!d.ok){ alert('No se pudo reasignar en la BD.'); return; }
+  }catch(e){ alert('No se pudo conectar con la BD para reasignar.'); return; }
+  await cargarDesdeBD(true);
+  alert(`Pedido movido ${seleccionada} → ${destino} ✓`);
+  seleccionada=destino;
+  document.getElementById('modalReasignar').classList.remove('show');
+  renderMesas();
+});
+
+cargarDesdeBD(false);
+renderMesas();
+document.addEventListener('DOMContentLoaded', verificarJornadaAlEntrar);
+// Actualización en tiempo real desde BD cada 5s
+setInterval(()=>{ cargarDesdeBD(true); }, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Savanna - Dashboard Admin</title>
+<script>
+// PF-01 ADMIN - ANTI HISTORIAL
+try{
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if(nav && nav.type === 'back_forward'){ location.reload(); }
+}catch(e){}
+window.addEventListener('pageshow', function(e){ if(e.persisted) window.location.reload(); });
+window.addEventListener('unload', function(){});
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@600;700;800&display=swap');
+* { box-sizing: border-box; margin:0; padding:0; }
+body { min-height: 100vh; background: #F5EFE6; background-image: radial-gradient(#E8DCC8 1.6px, transparent 1.6px); background-size: 24px 24px; font-family: 'Inter', sans-serif; padding: 20px; }
+.header { max-width: 1150px; margin: 0 auto 20px auto; background: #FFFBF2; border: 3px solid #1B3A2D; border-radius: 20px; box-shadow: 6px 6px 0px #1B3A2D; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#1B3A2D; display:flex; align-items:center; gap:10px; }
+.logo b{ background:#1B3A2D; color:#FFFBF2; padding:4px 10px; border-radius:999px; font-size:11px; }
+.welcome { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.welcome em{ color:#C76B1A; font-style:normal; }
+.buscar { max-width:1150px; margin:0 auto 16px auto; display:block; width:100%; height:46px; border:3px solid #1B3A2D; border-radius:14px; padding:0 14px; font-size:14px; font-weight:700; background:white; outline:none; }
+.grid { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.card { background: #FFFBF2; border: 3px solid #1B3A2D; border-radius: 20px; overflow: hidden; box-shadow: 6px 6px 0px #1B3A2D; padding: 22px; cursor: pointer; transition: .1s; text-decoration: none; display: block; }
+.card:hover { transform: translate(-2px,-2px); box-shadow: 8px 8px 0px #1B3A2D; }
+.card .icon { font-size:38px; }
+.card .title { margin-top:10px; font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:900; text-transform:uppercase; color:#1B3A2D; }
+.card .desc { margin-top:6px; font-size:13px; font-weight:600; color:#6B5A45; line-height:1.4; }
+.card .rf { margin-top:10px; font-size:10px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:#8A7E6E; }
+.card.admin { border-left: 8px solid #1B3A2D; }
+.card.caja { border-left: 8px solid #EAB308; }
+.card.venta { border-left: 8px solid #C76B1A; }
+.card.logs { border-left: 8px solid #1B3A2D; background: #FFFEFB; }
+.card.credito { border-left: 8px solid #7C4DFF; background: #F5F0FF; }
+.card.credito .badge-credito { display:inline-block; background:#7C4DFF; color:white; font-size:11px; font-weight:900; padding:4px 10px; border-radius:999px; margin-top:10px; }
+.sin-resultado{ display:none; max-width:1150px; margin:0 auto; background:#FFFBF2; border:2.5px dashed #1B3A2D; border-radius:14px; padding:20px; text-align:center; font-weight:800; color:#888; }
+.btn-mfa{ width:100%; height:54px; border-radius:14px; border:3px solid #1B3A2D; font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:900; cursor:pointer; margin-top:12px; text-transform:uppercase; }
+.btn-verificar{ background:#1B3A2D; color:white; box-shadow:4px 4px 0 #EAB308; }
+.btn-volver-login{ background:white; color:#666; }
+.modal-credito{ display:none; position:fixed; inset:0; background:rgba(27,58,45,.92); z-index:900; align-items:flex-start; justify-content:center; padding:20px; overflow-y:auto; }
+.modal-credito.open{ display:flex; }
+.panel-credito{ background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0 #EAB308; width:100%; max-width:1080px; padding:22px; margin:20px auto; }
+.panel-credito h2{ font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.panel-credito .sub{ font-size:13px; font-weight:600; color:#6B5A45; margin-top:4px; }
+.resumen-credito{ display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin:16px 0; }
+.stat{ background:white; border:2.5px solid #1B3A2D; border-radius:14px; padding:14px; text-align:center; }
+.stat small{ font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#888; }
+.stat b{ display:block; font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; color:#1B3A2D; margin-top:4px; }
+.stat.morado{ border-color:#7C4DFF; background:#F5F0FF; }
+.stat.verde{ border-color:#1AB37A; background:#E6FFF2; }
+.filtros-credito{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.filtros-credito input, .filtros-credito select{ height:44px; border:2.5px solid #1B3A2D; border-radius:10px; padding:0 10px; font-weight:700; font-size:14px; background:white; outline:none; }
+.filtros-credito input{ flex:1; min-width:220px; }
+.tabla-credito{ width:100%; border-collapse:collapse; font-size:13px; overflow:hidden; border-radius:12px; }
+.tabla-credito th{ background:#1B3A2D; color:white; padding:10px 8px; text-align:left; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+.tabla-credito td{ padding:10px 8px; border-bottom:1px solid #E8DCC8; font-weight:600; color:#1B3A2D; vertical-align:middle; }
+.tabla-credito tr:nth-child(even) td{ background:#FFFEFB; }
+.badge-estado{ display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:900; text-transform:uppercase; }
+.badge-pendiente{ background:#FFF3C4; color:#7A5A00; }
+.badge-pagado{ background:#D6FFE9; color:#0A6B3A; }
+.btn-mini{ height:34px; padding:0 10px; border-radius:8px; border:2px solid #1B3A2D; font-size:12px; font-weight:900; cursor:pointer; }
+.btn-abono{ background:#7C4DFF; color:white; }
+.btn-pagado{ background:#1AB37A; color:white; }
+.btn-cerrar-panel{ background:white; color:#1B3A2D; }
+.modal-abono{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:1000; align-items:center; justify-content:center; padding:16px; }
+.modal-abono.open{ display:flex; }
+.card-abono{ background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0 #7C4DFF; width:100%; max-width:420px; padding:24px; }
+.card-abono h3{ font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.card-abono label{ font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#1B3A2D; display:block; margin-top:14px; }
+.card-abono input, .card-abono select{ width:100%; height:50px; border:2.5px solid #1B3A2D; border-radius:12px; padding:0 12px; font-weight:800; font-size:15px; background:white; margin-top:6px; outline:none; }
+.toast-credito{ display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1B3A2D; color:white; padding:12px 18px; border-radius:999px; font-weight:800; font-size:14px; z-index:1100; box-shadow:4px 4px 0 #EAB308; }
+/* MENSAJE SESION ADMIN - SOLO ADMIN */
+.modal-mensaje{ display:none; position:fixed; inset:0; background:rgba(27,58,45,.85); z-index:1200; align-items:center; justify-content:center; padding:16px; }
+.modal-mensaje.open{ display:flex; }
+.card-mensaje{ background:#FFFBF2; border:3px solid #1B3A2D; border-radius:20px; box-shadow:8px 8px 0 #EAB308; width:100%; max-width:560px; padding:28px; text-align:center; }
+.card-mensaje h2{ font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:900; color:#1B3A2D; text-transform:uppercase; }
+.card-mensaje .datos{ background:#FFF3CD; border:2.5px dashed #EAB308; border-radius:14px; padding:16px; margin:16px 0; text-align:left; font-size:16px; font-weight:700; line-height:1.8; color:#1B3A2D; }
+@media (max-width:700px){ .resumen-credito{ grid-template-columns:1fr; } .tabla-credito{ display:block; overflow-x:auto; } }
+</style>
+</head>
+<body>
+{% csrf_token %}
+<div class="header">
+  <div>
+    <div class="logo"><b>SAVANNA</b> ADMIN</div>
+    <div class="welcome">Bienvenido, <em>{{ usuario|default:"ADMIN" }}</em></div>
+  </div>
+  <a href="javascript:void(0)" onclick="cerrarSesionAdmin()" style="height:44px; padding:0 18px; border-radius:12px; border:2.5px solid #1B3A2D; background:#FFFBF2; color:#1B3A2D; font-size:12px; font-weight:900; text-transform:uppercase; text-decoration:none; display:flex; align-items:center;">Cerrar Sesión</a>
+</div>
+
+<input type="text" id="buscarAdmin" class="buscar" placeholder="🔍 Buscar módulo... Ej: Tickets, Usuarios, Jornadas, Reportes, Crédito" oninput="filtrarAdmin()">
+
+<div class="grid" id="gridAdmin">
+  <a href="/tickets/" class="card logs" data-nombre="tickets guardados historial pagos cobro">
+    <div class="icon">🧾</div>
+    <div class="title">Tickets Guardados</div>
+    <div class="desc">Historial de pagos. Cada cobro genera un ticket guardado.</div>
+    <div class="rf">RF09 • TICKETS</div>
+  </a>
+  <a href="/logs/" class="card logs" data-nombre="logs usuarios auditoria cajero mesero">
+    <div class="icon">📝</div>
+    <div class="title">Logs de Usuarios</div>
+    <div class="desc">Ve qué hizo cada cajero y mesero, hora y punto de venta.</div>
+    <div class="rf">AUDITORÍA • Logs</div>
+  </a>
+  <a href="javascript:void(0)" onclick="abrirControlCredito()" class="card credito" data-nombre="credito trabajadores cuentas por cobrar fiado deuda abono saldo pago diferido ventas a credito">
+    <div class="icon">📋💳</div>
+    <div class="title">Crédito a Trabajadores</div>
+    <div class="desc">Cuentas por Cobrar. Control de ventas a crédito, saldos por trabajador, abonos y pagos.</div>
+    <div class="rf">CUENTAS POR COBRAR • CRÉDITO</div>
+    <span class="badge-credito" id="badgeCreditoAdmin">— POR COBRAR</span>
+  </a>
+  <a href="/puntos-venta/" class="card admin" data-nombre="puntos venta restaurant peluches heladeria tirolesa locales">
+    <div class="icon">🍔</div>
+    <div class="title">Puntos de Venta</div>
+    <div class="desc">Administra Restaurant, Peluches, Heladería, Tirolesa. Activa o desactiva locales.</div>
+    <div class="rf">RF02 • Gestión Puntos de Venta</div>
+  </a>
+  <a href="/usuarios/" class="card admin" data-nombre="usuarios administradores cajeros meseros roles">
+    <div class="icon">👥</div>
+    <div class="title">Usuarios</div>
+    <div class="desc">Crea administradores, cajeros y meseros. Asigna punto de venta y rol.</div>
+    <div class="rf">RF01 • Gestión Usuarios</div>
+  </a>
+  <a href="/mesas/" class="card admin" data-nombre="mesas a1 h7 ocupacion">
+    <div class="icon">🪑</div>
+    <div class="title">Mesas A1-H7</div>
+    <div class="desc">Habilita mesas de A1 a E7 y hasta H7 en alta concurrencia. Control de ocupación.</div>
+    <div class="rf">RF06 • Gestión Mesas</div>
+  </a>
+  <a href="/productos/" class="card caja" data-nombre="productos menus elaboracion terminados">
+    <div class="icon">📦</div>
+    <div class="title">Productos y Menús</div>
+    <div class="desc">Posiciona productos en cada punto de venta. Elaboración propia y terminados.</div>
+    <div class="rf">RF05 • Gestión Menús</div>
+  </a>
+  <a href="/admin-jornadas/" class="card caja" data-nombre="jornadas apertura cierre caja inicio termino">
+    <div class="icon">📋</div>
+    <div class="title">Jornadas</div>
+    <div class="desc">Ver inicios y términos de jornadas: hora de apertura, hora de cierre y montos de caja.</div>
+    <div class="rf">RF03-RF04 • Jornadas</div>
+  </a>
+  <a href="/reportes/" class="card venta" data-nombre="reportes ventas tiempos atencion mas vendidos">
+    <div class="icon">📊</div>
+    <div class="title">Reportes</div>
+    <div class="desc">Ventas por punto, tiempos de atención, productos más vendidos.</div>
+    <div class="rf">RF18 • Reportes</div>
+  </a>
+</div>
+<div id="sinAdmin" class="sin-resultado">🔍 Sin resultados para el criterio de búsqueda ingresado.</div>
+
+<div class="modal-credito" id="modalCredito">
+  <div class="panel-credito">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h2>💳 Crédito a Trabajadores</h2>
+        <div class="sub">Cuentas por Cobrar • Ventas FIADO generadas en Restaurant, Heladería, Peluches y Tirolesa</div>
+      </div>
+      <button class="btn-mini btn-cerrar-panel" onclick="cerrarControlCredito()">✕ Cerrar</button>
+    </div>
+    <div class="resumen-credito">
+      <div class="stat morado"><small>Total por cobrar</small><b id="statPorCobrar">$0</b></div>
+      <div class="stat verde"><small>Créditos pagados</small><b id="statPagados">0</b></div>
+      <div class="stat"><small>Trabajadores con deuda</small><b id="statDeudores">0</b></div>
+    </div>
+    <div class="filtros-credito">
+      <input type="text" id="buscarCredito" placeholder="🔍 Buscar por trabajador o RUT..." oninput="renderCreditos()">
+      <select id="filtroEstadoCredito" onchange="renderCreditos()">
+        <option value="">Todos los estados</option>
+        <option value="PENDIENTE">Pendiente</option>
+        <option value="PAGADO">Pagado</option>
+      </select>
+      <button class="btn-mini btn-cerrar-panel" onclick="cargarCreditos()">↻ Actualizar</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tabla-credito">
+        <thead><tr><th>Trabajador</th><th>RUT</th><th>Monto de deuda</th><th>Estado</th><th>Acción</th></tr></thead>
+        <tbody id="tablaCreditos"></tbody>
+      </table>
+    </div>
+    <div id="sinCreditos" style="display:none;text-align:center;padding:20px;font-weight:800;color:#888;">Sin créditos con ese filtro.</div>
+    <div style="background:#FFF3CD;border:2px dashed #EAB308;border-radius:12px;padding:12px;font-size:12px;font-weight:700;color:#5A4A00;line-height:1.6;margin-top:14px;">📌 Cada venta FIADO se registra acá automáticamente con Trabajador, RUT y Monto de deuda. El abono descuenta la deuda y Pagado la deja en cero.</div>
+  </div>
+</div>
+
+<div class="modal-abono" id="modalAbono">
+  <div class="card-abono">
+    <h3>💰 Registrar abono</h3>
+    <p id="abonoInfo" style="font-size:13px;font-weight:700;color:#555;margin-top:6px;"></p>
+    <label>Monto del abono</label>
+    <input type="number" id="montoAbono" min="1" step="100" placeholder="Ej: 5000">
+    <button class="btn-mfa btn-verificar" onclick="confirmarAbono()">✅ Guardar abono</button>
+    <button class="btn-mfa btn-volver-login" onclick="cerrarModalAbono()">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast-credito" id="toastCredito"></div>
+
+<!-- MENSAJE SOLO ADMIN: NO PUEDES INGRESAR SI YA INICIASTE SESION -->
+<div class="modal-mensaje" id="modalMensajeAdmin">
+  <div class="card-mensaje">
+    <div style="font-size:56px;">🔒</div>
+    <h2>No puedes ingresar si ya iniciaste sesión</h2>
+    <div class="datos">👤 Sesión activa como: <b>{{ usuario|default:"ADMIN" }}</b><br>📍 Panel: <b>Administrador</b><br><br>Ya tienes una sesión abierta. Para ingresar con otra cuenta, primero cierra sesión.</div>
+    <p style="font-size:16px;font-weight:600;color:#444;line-height:1.6;">Si llegaste acá por el botón atrás / historial, no te deja reingresar. Usa el panel o cierra sesión.</p>
+    <button class="btn-mfa btn-verificar" onclick="volverAlDashboard()">⬅ Volver al Dashboard</button>
+    <button class="btn-mfa btn-volver-login" onclick="cerrarSesionAdmin()">Cerrar sesión y salir</button>
+  </div>
+</div>
+
+<script>
+// ===== PF-01 ADMIN + MENSAJE - SOLO ADMIN =====
+let mensajeSesionMostrado = false;
+function mostrarMensajeSesionActiva(){
+  if(mensajeSesionMostrado) return;
+  mensajeSesionMostrado = true;
+  document.getElementById('modalMensajeAdmin').classList.add('open');
+}
+function volverAlDashboard(){
+  document.getElementById('modalMensajeAdmin').classList.remove('open');
+  mensajeSesionMostrado = false;
+  // Recarga limpia, sin usar historial
+  location.href = '/admin-dashboard/';
+}
+// Si viene por bfcache / historial y ya hay sesión, muestra mensaje, no recarga en silencio
+window.addEventListener('pageshow', function(e){
+  if(e.persisted){
+    if(sessionStorage.getItem('savanna_admin_activo') === '1'){
+      mostrarMensajeSesionActiva();
+    } else {
+      window.location.reload();
+    }
+  }
+});
+history.pushState(null, '', location.href);
+history.pushState(null, '', location.href);
+window.addEventListener('popstate', function(){
+  if(sessionStorage.getItem('savanna_admin_activo') === '1'){
+    mostrarMensajeSesionActiva();
+    history.pushState(null, '', location.href);
+  } else {
+    window.location.reload();
+  }
+});
+async function verificarSesionAdmin(){
+  try{
+    let r = await fetch(location.href, {method:'GET', headers:{'Cache-Control':'no-cache'}, credentials:'same-origin', redirect:'manual'});
+    if(r.type === 'opaqueredirect' || (r.url && r.url.indexOf('/login/') !== -1)){ location.href = '/login/'; }
+  }catch(e){}
+}
+
+function getCookie(name){let c=null;document.cookie.split(';').forEach(x=>{let p=x.trim().split('=');if(p[0]===name)c=decodeURIComponent(p[1])});return c}
+async function cerrarSesionAdmin(){
+  sessionStorage.removeItem('savanna_admin_activo');
+  try{
+    await fetch('/logout/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({}), credentials:'same-origin'});
+  }catch(e){
+    try{ await fetch('/logout/', {method:'GET', credentials:'same-origin'}); }catch(e2){}
+  }
+  try{ sessionStorage.clear(); }catch(e){}
+  location.href = '/login/';
+}
+function normalizar(texto){ return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+function esRut(t){
+  if(!t) return false;
+  let s = String(t).trim().replaceAll('.','').replaceAll('-','').replaceAll(' ','').toUpperCase();
+  if(s.length < 7) return false;
+  return /^\d{7,8}[0-9K]$/.test(s);
+}
+function filtrarAdmin(){
+  let q = normalizar(document.getElementById('buscarAdmin').value);
+  let visibles = 0;
+  document.querySelectorAll('#gridAdmin .card').forEach(c=>{
+    let texto = normalizar(c.dataset.nombre + ' ' + c.querySelector('.title').textContent + ' ' + c.querySelector('.desc').textContent);
+    let ok = !q || texto.includes(q);
+    c.style.display = ok ? 'block' : 'none';
+    if(ok) visibles++;
+  });
+  document.getElementById('sinAdmin').style.display = (q && visibles===0) ? 'block' : 'none';
+}
+let creditos = [];
+let creditoSeleccionadoId = null;
+async function cargarCreditos(){
+  try{
+    let r = await fetch('/api/creditos/');
+    if(!r.ok){ creditos = []; renderCreditos(); return; }
+    let d = await r.json();
+    let lista = d.creditos || d.data || [];
+    if(!Array.isArray(lista)){ creditos = []; renderCreditos(); return; }
+    creditos = lista.map(x => {
+      let trab = (x.trabajador || x.trabajador_nombre || x.nombre || '').trim();
+      if (esRut(trab)) trab = '';
+      if (!trab) trab = 'Sin nombre';
+      return {
+        id: x.id,
+        trabajador: trab,
+        rut: x.rut || '',
+        monto: parseInt(x.monto || 0),
+        pagado: !!x.pagado
+      };
+    });
+  }catch(e){ creditos = []; }
+  renderCreditos();
+}
+function renderCreditos(){
+  let q = normalizar(document.getElementById('buscarCredito') ? document.getElementById('buscarCredito').value : '');
+  let estadoFiltro = document.getElementById('filtroEstadoCredito') ? document.getElementById('filtroEstadoCredito').value : '';
+  let filtrados = creditos.filter(c => {
+    let estado = c.pagado ? 'PAGADO' : 'PENDIENTE';
+    let okQ = !q || normalizar(c.trabajador + ' ' + c.rut).includes(q);
+    let okE = !estadoFiltro || estado === estadoFiltro;
+    return okQ && okE;
+  });
+  let porCobrar = creditos.filter(c => !c.pagado).reduce((a,c)=> a + c.monto, 0);
+  let pagados = creditos.filter(c => c.pagado).length;
+  let deudores = new Set(creditos.filter(c=> !c.pagado).map(c=> c.rut || c.trabajador)).size;
+  document.getElementById('statPorCobrar').textContent = '$' + porCobrar.toLocaleString('es-CL');
+  document.getElementById('statPagados').textContent = pagados;
+  document.getElementById('statDeudores').textContent = deudores;
+  document.getElementById('badgeCreditoAdmin').textContent = '$' + porCobrar.toLocaleString('es-CL') + ' POR COBRAR';
+  let tbody = document.getElementById('tablaCreditos');
+  if(!filtrados.length){
+    tbody.innerHTML = '';
+    document.getElementById('sinCreditos').style.display = 'block';
+    return;
+  }
+  document.getElementById('sinCreditos').style.display = 'none';
+  tbody.innerHTML = filtrados.map(c => {
+    let estado = c.pagado ? 'PAGADO' : 'PENDIENTE';
+    let badge = c.pagado ? 'badge-pagado' : 'badge-pendiente';
+    let botones = c.pagado
+      ? `<span style="font-weight:900;color:#0A6B3A;">✅ Cancelado</span>`
+      : `<button class="btn-mini btn-abono" onclick="abrirModalAbono(${c.id})">💰 Abono</button> <button class="btn-mini btn-pagado" onclick="marcarPagadoCredito(${c.id})">✅ Pagado</button>`;
+    return `<tr><td><b>${c.trabajador}</b></td><td>${c.rut}</td><td><b>$${c.monto.toLocaleString('es-CL')}</b></td><td><span class="badge-estado ${badge}">${estado}</span></td><td style="white-space:nowrap;">${botones}</td></tr>`;
+  }).join('');
+}
+function abrirControlCredito(){ cargarCreditos(); document.getElementById('modalCredito').classList.add('open'); }
+function cerrarControlCredito(){ document.getElementById('modalCredito').classList.remove('open'); }
+function abrirModalAbono(id){
+  let c = creditos.find(x => x.id == id);
+  if(!c) return;
+  creditoSeleccionadoId = id;
+  document.getElementById('abonoInfo').textContent = c.trabajador + ' • RUT ' + c.rut + ' • Deuda: $' + c.monto.toLocaleString('es-CL');
+  document.getElementById('montoAbono').value = '';
+  document.getElementById('montoAbono').max = c.monto;
+  document.getElementById('modalAbono').classList.add('open');
+  setTimeout(()=> document.getElementById('montoAbono').focus(), 100);
+}
+function cerrarModalAbono(){ document.getElementById('modalAbono').classList.remove('open'); creditoSeleccionadoId = null; }
+function mostrarToast(msg){
+  let t = document.getElementById('toastCredito');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(()=> t.style.display = 'none', 2600);
+}
+async function confirmarAbono(){
+  let c = creditos.find(x => x.id == creditoSeleccionadoId);
+  if(!c) return;
+  let monto = parseInt(document.getElementById('montoAbono').value || 0);
+  if(!monto || monto <= 0){ mostrarToast('❌ Ingresa un monto válido'); return; }
+  if(monto > c.monto){ mostrarToast('❌ El abono no puede superar la deuda $' + c.monto.toLocaleString('es-CL')); return; }
+  try{
+    let r = await fetch('/api/credito/' + c.id + '/abono/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({monto: monto})});
+    if(!r.ok){ mostrarToast('❌ No se pudo guardar el abono'); return; }
+  }catch(e){ mostrarToast('❌ No se pudo guardar el abono'); return; }
+  cerrarModalAbono();
+  await cargarCreditos();
+  mostrarToast('✅ Abono de $' + monto.toLocaleString('es-CL') + ' registrado para ' + c.trabajador);
+}
+async function marcarPagadoCredito(id){
+  let c = creditos.find(x => x.id == id);
+  if(!c) return;
+  try{
+    let r = await fetch('/api/credito/' + c.id + '/pagado/', {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify({})});
+    if(!r.ok){ mostrarToast('❌ No se pudo marcar como pagado'); return; }
+  }catch(e){ mostrarToast('❌ No se pudo marcar como pagado'); return; }
+  await cargarCreditos();
+  mostrarToast('✅ Crédito de ' + c.trabajador + ' marcado como pagado');
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Marca que admin ya tiene sesión activa
+  sessionStorage.setItem('savanna_admin_activo', '1');
+  // Si entras por atrás con sesión ya activa, muestra mensaje en vez de dejarte pasar callado
+  try{
+    let nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if(nav && nav.type === 'back_forward'){
+      mostrarMensajeSesionActiva();
+    }
+  }catch(e){}
+  verificarSesionAdmin();
+  cargarCreditos();
+});
+</script>
+</body>
+</html>
